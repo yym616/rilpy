@@ -33,6 +33,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .line{align-self:flex-start;flex-shrink:0;max-width:84%;background:#f6f4f2;padding:10px 15px;border-radius:5px 19px 19px 19px;white-space:pre-line;overflow-wrap:anywhere;animation:pop .22s}
 .me{align-self:flex-end;background:#ff520a;color:#201e1d;border-radius:19px 19px 5px 19px}
 .sourceTag{background:none;padding:4px 2px 0;margin-bottom:-6px;font-size:12px;color:#a03900;font-weight:700}
+.map{align-self:stretch;flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px}.map figure{margin:0;border:1px solid #f0ecea;border-radius:20px;background:#fdfbfa;padding:8px 4px 4px;text-align:center}.map figcaption{font-size:13px;font-weight:700}.map svg{width:100%;max-height:max(330px,46svh)}.map>p{grid-column:1/-1}
+.skin{fill:#e9e3df}.skin g{stroke:#e9e3df}.map text{font-size:11.5px;font-weight:700;text-anchor:middle;fill:#201e1d;pointer-events:none}.map text.lr{font-size:9.5px;font-weight:500;fill:#686461}
+.map [data-say]{cursor:pointer;outline:none}.map [data-say] ellipse{fill:#ffffffd9;stroke:#ff520a;stroke-width:1.8;transition:fill .15s}.map [data-say].soon ellipse{stroke:#a39a94;stroke-width:1.3;stroke-dasharray:3 3}.map [data-say].soon text{fill:#686461}.map [data-say]:hover ellipse,.map [data-say]:active ellipse{fill:#ffd9c7}.map [data-say]:focus-visible ellipse{stroke:#201e1d;stroke-width:3}
 .wait{color:#a03900;letter-spacing:.15em}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
 .actions{display:flex;gap:7px;flex-wrap:wrap;padding:4px 0 8px;flex-shrink:0}.actions button{font-size:14px;border:1px solid #e9e7e5;border-radius:20px;padding:8px 14px}.actions .dark{border-color:#201e1d}
 .smalllink{background:none;font-size:13px;padding:6px;color:#686461}
@@ -86,7 +89,7 @@ const zones=[
  ['ankle','앉아서 발목 운동을 해 볼래','발끝 당겼다 펴기','바퀴 없는 의자에 등을 세워 안정적으로 앉아요. 다리를 한쪽씩 살짝 들어 발끝을 몸 쪽으로 당겼다가 앞으로 밀어요.',['footL','away','rest','footR','away','rest']]
 ];
 // 말풍선에 한 개씩 보여 주는 질문. 여기에 추가하면 슬라이드에도 나온다.
-const slides=['오늘 내 컨디션 어때?',zones[0][1],'왜 컨디션 점수가 낮아?',zones[1][1],'오늘 운동 강도를 낮추는 게 좋을까?','10km를 50분에 뛰려면 평균 페이스는?',zones[2][1],'어제 잘 잤어?','독서 습관을 꾸준히 이어갈 작은 방법은?',zones[3][1],'짧게 응원해 줘!','기분 전환할 놀이 하나 알려 줘'];
+const slides=['오늘 내 컨디션 어때?','몸 지도에서 뻐근한 곳 고를래',zones[0][1],'왜 컨디션 점수가 낮아?',zones[1][1],'오늘 운동 강도를 낮추는 게 좋을까?','10km를 50분에 뛰려면 평균 페이스는?',zones[2][1],'어제 잘 잤어?','독서 습관을 꾸준히 이어갈 작은 방법은?',zones[3][1],'짧게 응원해 줘!','기분 전환할 놀이 하나 알려 줘'];
 const symptoms=/통증|아프|아파|아픔|쑤시|쑤셔|부종|부었|다쳤|다친|저리|저림|저려|저린|마비|어지|수술|병원|진단|질환|사고|두통|쓰러|흉통|숨이|다쳐|낙상|접질|힘이?빠|감각|멍이|찌릿|붓|열감|골절|골다공|부러|디스크|탈구|발열|균형|못걷|심한|심해|심하|악화|멍들|너무|넘어졌|불편해|뻗치|안움직|못움직/;
 const blocked='운동은 잠시 보류해요. 먼저 의료진에게 확인하세요. 갑작스러운 마비나 힘 빠짐, 호흡 곤란, 흉통, 큰 외상이 있으면 즉시 119에 연락하세요.';
 const checks=['최근 다쳤거나 심한 통증·붓기·열감, 팔이나 다리 저림·힘 빠짐, 심한 두통이나 어지럼, 균형·보행·배뇨 변화가 있나요?','해당 부위에 질환이나 수술 이력이 있거나 운동 제한을 안내받았나요?','지금 아픈 곳 없이 가볍게 뻐근한 정도이고, 안정된 자세에서 편하게 움직일 수 있나요?'];
@@ -133,11 +136,33 @@ function bubble(t,me=false){
  $('messages').append(p);$('messages').scrollTop=$('messages').scrollHeight;return p
 }
 function reply(t,n){bubble(t);if(n)speak(n)}
+// 몸 지도 · 초기 버전. 좌우는 본인 기준이다. 점선 부위는 동작이 아직 없어 준비 중이라고 답한다.
+let mapBox=null;
+function closeMap(){mapBox?.remove?.();mapBox=null}
+function figure(front){
+ const at=(side,off)=>110+(side==='왼쪽'?1:-1)*(front?1:-1)*off;
+ const spot=(name,side,cx,cy,rx,ry,soon)=>'<g role="button" tabindex="0"'+(soon?' class="soon"':'')+' data-say="'+(side?side+' ':'')+name+'" aria-label="'+(side?side+' ':'')+name+(soon?' · 준비 중':'')+'"><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'"/><text x="'+cx+'" y="'+(cy+4)+'">'+name+'</text></g>';
+ const pair=(name,off,cy,r,soon)=>['오른쪽','왼쪽'].map(s=>spot(name,s,at(s,off),cy,r,r,soon)).join('');
+ const spots=spot('목','',110,71,21,17)+pair('어깨',41,101,19)+(front?spot('골반','',110,214,28,17,1)+pair('손목',63,208,19)+pair('무릎',26,305,20,1)+pair('발목',31,384,20):spot('등','',110,136,27,24,1)+spot('허리','',110,180,27,17,1)+spot('골반','',110,214,30,15,1));
+ const label=front?'앞모습':'뒷모습';
+ return '<figure><figcaption>'+label+'</figcaption><svg viewBox="20 0 180 420" role="group" aria-label="'+label+' 몸 지도"><g class="skin"><ellipse cx="110" cy="34" rx="20" ry="24"/><path d="M101 52h18v26h-18z"/><path d="M75 212L110 228L104 286Q98 316 98 340L89 398H69L67 342Q63 314 68 286ZM145 212L110 228L116 286Q122 316 122 340L131 398H151L153 342Q157 314 152 286Z"/><path d="M70 90Q110 74 150 90Q158 96 154 112L145 152Q139 178 145 206Q147 226 138 232H82Q73 226 75 206Q81 178 75 152L66 112Q62 96 70 90Z"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="19" d="M70 104L54 164L46 222M150 104L166 164L174 222"/><path stroke-width="15" d="M79 402L72 408M141 402L148 408"/></g></g>'
+  +(front?'<g fill="#8b817b"><circle cx="103" cy="33" r="2"/><circle cx="117" cy="33" r="2"/></g><path d="M105 42Q110 46 115 42" fill="none" stroke="#8b817b" stroke-width="1.6" stroke-linecap="round"/>':'')
+  +'<text class="lr" x="44" y="22">'+(front?'내 오른쪽':'내 왼쪽')+'</text><text class="lr" x="176" y="22">'+(front?'내 왼쪽':'내 오른쪽')+'</text>'+spots+'</svg></figure>'
+}
+function openMap(){
+ closeMap();stage=-1;activeZone=null;reply('몸 지도에서 뻐근한 곳을 하나 눌러 주세요.');
+ const box=mapBox=document.createElement('div');box.className='map';
+ box.innerHTML=figure(true)+figure(false)+'<p class="note">뻐근한 곳을 하나 눌러 주세요. 왼쪽·오른쪽은 내 몸 기준이고, 점선은 준비 중이에요.</p>';
+ const tap=e=>{const g=e.target.closest('[data-say]');if(g)return send(sayZone(g.dataset.say))};
+ box.onclick=tap;box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();return tap(e)}};
+ $('messages').append(box);box.scrollIntoView?.({block:'nearest'});note('어느 부위를 골랐는지는 저장하지 않아요 · Gemini 미사용')
+}
+const sayZone=name=>name+(/목$|등$|무릎$|골반$/.test(name)?'이':'가')+' 뻐근해요';
 function clearActions(){$('actions').replaceChildren()}
 function act(t,f,c){return addButton('actions',t,()=>{clearActions();f()},c)}
 function cancel(){cancelVoice();if(record){record.onresult=null;record.abort();record=null}}
 const hello='안녕, 나는 릴피예요! 궁금한 걸 편하게 말해 주세요.\n말풍선의 질문을 눌러도 돼요.';
-function home(){cancelAI();priorAI="";cancel();clearInterval(clock);run=null;stage=-1;activeZone=null;clearActions();$('messages').replaceChildren();$('q').value='';view('chat');bubble(hello);note(autoNote())}
+function home(){cancelAI();priorAI="";cancel();clearInterval(clock);run=null;stage=-1;activeZone=null;clearActions();mapBox=null;$('messages').replaceChildren();$('q').value='';view('chat');bubble(hello);act('몸 지도에서 고르기',openMap,'dark');note(autoNote())}
 click('home',home);
 click('pet',()=>{speak('hi');$('pet').classList.remove('bounce');void $('pet').offsetWidth;$('pet').classList.add('bounce')});
 function halt(key='risk'){stage=-1;activeZone=null;clearActions();if(key==='screening')reply(cues.screening,'screening');else reply(blocked,'hold');mark(key)}
@@ -409,7 +434,7 @@ function decide(t){
  return ''
 }
 async function send(t){
- t=t.trim();if(!t||run)return;
+ t=t.trim();if(!t||run)return;closeMap();
  cancelAI();waitDone();const prevReply=priorAI;priorAI='';cancel();view('chat');$('q').value='';clearActions();bubble(t,true);note('기기 규칙 · Gemini 미사용');
  const clean=t.normalize("NFKC").replace(/\s/g,'');
  if(/^(그만|중단|취소|멈춰)(해|줘|할래|하기)?[.!]?$/.test(clean)){stage=-1;activeZone=null;reply(cues.stop,'stop');return}
@@ -418,6 +443,7 @@ async function send(t){
  stage=-1;activeZone=null;
  if(symptoms.test(clean))return halt();
  if(privateRilpy(t)){reply('개인정보와 민감한 정보는 빼고 가상 질문으로 다시 물어봐 주세요.');return}
+ if(/몸지도|부위(를)?(고르|고를|선택)/.test(clean))return openMap();
  const kind=engineKind(clean);if(kind)return answerEngine(kind);
  const k=decide(clean);
  if(k==='pace'){
@@ -434,9 +460,9 @@ async function send(t){
  activeZone=zones[match[0]];note('기기 규칙 · 문진 답변은 저장하지 않아요');screen(0);return}
  if(match.length>1||/^(운동|도와줘|추천|스트레칭|뭐하지|어떡해|운동추천(?:해줘)?|어떻게해|몸풀기|뻐근해)[?.!]*$/.test(clean)){
  defer('unclear',cues.unclear+' 목, 어깨, 손목, 발목 중 하나를 골라 주세요.','unclear');
- zones.forEach(z=>act(z[1].split(' ')[0],()=>send(z[1])));return
+ zones.forEach(z=>act(z[1].split(' ')[0],()=>send(z[1])));act('몸 지도에서 고르기',openMap);return
  }
- if(match.length||/허리|무릎|등이|스트레칭|근육|종아리|운동|코칭|가슴|손가락|팔꿈치/.test(clean))return defer('body','지금은 목·어깨·손목·발목의 정해진 동작만 안내할 수 있어요. 다른 부위나 동작은 아직 준비 중이에요.','help');
+ if(match.length||/허리|무릎|골반|등이|스트레칭|근육|종아리|운동|코칭|가슴|손가락|팔꿈치/.test(clean)){defer('body','지금은 목·어깨·손목·발목의 정해진 동작만 안내할 수 있어요. 다른 부위나 동작은 아직 준비 중이에요.','help');act('몸 지도에서 고르기',openMap);return}
  if(/^(고마워|고마워요|감사합니다|땡큐)[.?!~]*$/.test(clean))reply('언제든 불러 주세요!');
  else if(/^(뭐할수있어|무엇을할수있어|뭘할수있어|릴피사용법|사용법|도움말|뭐할수있니)[.?!~]*$/.test(clean))reply('가상 기록으로 오늘 컨디션을 설명하고, 목·어깨·손목·발목의 가벼운 동작과 목표 페이스 계산을 도와드려요. 일반 습관 질문은 필요할 때 Gemini가 답해요.');
  else if(/음성|마이크/.test(t))reply('마이크를 누르고 가상 질문을 말해 보세요. 인식된 글을 확인하고 보내기를 눌러요.');
