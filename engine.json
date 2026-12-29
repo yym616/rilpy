@@ -1,0 +1,122 @@
+{
+ "schema": 1,
+ "engine": "cde596e5",
+ "samples": [
+  {
+   "id": "short",
+   "label": "잠이 부족한 날",
+   "score": 54,
+   "grade": "낮음",
+   "action": "오늘은 조금 일찍 잠자리에 들어보세요.",
+   "reason": "수면이 평소보다 120분 짧아요. 안정 심박수는 조금 높고 심박변이도는 낮아요. 개인 목표보다 짧은 수면과 안정 심박 상승·HRV 하락이 함께 나타났어요.",
+   "ask": false,
+   "values": {
+    "sleep": {
+     "name": "수면 시간",
+     "today": "6시간",
+     "usual": "8시간"
+    },
+    "rest": {
+     "name": "안정 심박수",
+     "today": "62bpm",
+     "usual": "60bpm"
+    },
+    "hrv": {
+     "name": "심박변이도",
+     "today": "45ms",
+     "usual": "50ms"
+    }
+   }
+  },
+  {
+   "id": "usual",
+   "label": "평소와 비슷한 날",
+   "score": 81,
+   "grade": "보통",
+   "action": "평소 생활 리듬을 이어가세요.",
+   "reason": "수면과 회복 지표가 평소와 비슷해요.",
+   "ask": false,
+   "values": {
+    "sleep": {
+     "name": "수면 시간",
+     "today": "8시간",
+     "usual": "8시간"
+    },
+    "rest": {
+     "name": "안정 심박수",
+     "today": "60bpm",
+     "usual": "60bpm"
+    },
+    "hrv": {
+     "name": "심박변이도",
+     "today": "50ms",
+     "usual": "50ms"
+    }
+   }
+  },
+  {
+   "id": "strain",
+   "label": "심박 부담이 겹친 날",
+   "score": 46,
+   "grade": "매우 낮음",
+   "action": "운동 강도를 낮추고 조금 일찍 주무세요.",
+   "reason": "수면이 평소보다 70분 짧아요. 안정 심박수가 오르고 심박변이도는 낮아졌어요.",
+   "ask": false,
+   "values": {
+    "sleep": {
+     "name": "수면 시간",
+     "today": "6시간 50분",
+     "usual": "8시간"
+    },
+    "rest": {
+     "name": "안정 심박수",
+     "today": "67bpm",
+     "usual": "60bpm"
+    },
+    "hrv": {
+     "name": "심박변이도",
+     "today": "37ms",
+     "usual": "50ms"
+    }
+   }
+  },
+  {
+   "id": "mixed",
+   "label": "신호가 엇갈린 날",
+   "score": 87,
+   "grade": "좋음",
+   "action": "오늘 평소보다 피곤하신가요?",
+   "reason": "수면이 평소보다 65분 짧아요. 안정 심박수는 평소보다 낮아요. 지표마다 변화 방향이 달라 오늘 느끼는 피로도 함께 살펴보세요.",
+   "ask": true,
+   "values": {
+    "sleep": {
+     "name": "수면 시간",
+     "today": "6시간 55분",
+     "usual": "8시간"
+    },
+    "rest": {
+     "name": "안정 심박수",
+     "today": "56bpm",
+     "usual": "60bpm"
+    },
+    "hrv": {
+     "name": "심박변이도",
+     "today": "56ms",
+     "usual": "50ms"
+    }
+   },
+   "tired": {
+    "score": 87,
+    "grade": "좋음",
+    "action": "잠시 쉬어 갈 시간을 마련해 보세요.",
+    "reason": "피로감이 높다고 답했어요. 수면이 평소보다 65분 짧아요. 안정 심박수는 평소보다 낮아요."
+   },
+   "fine": {
+    "score": 87,
+    "grade": "좋음",
+    "action": "평소 생활 리듬을 이어가세요.",
+    "reason": "수면이 평소보다 65분 짧아요. 안정 심박수는 평소보다 낮아요. 피로감이 높지 않다고 답했어요."
+   }
+  }
+ ]
+}

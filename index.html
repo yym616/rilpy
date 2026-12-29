@@ -3,20 +3,59 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>릴피 · 잠깐 쉬어 갈까요?</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#201e1d;font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.04em;word-break:keep-all}button,input,textarea{color:inherit;font:inherit;letter-spacing:inherit}button{cursor:pointer;background:#fff;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:12px 16px;transition:.2s}button:hover{transform:translateY(-2px);box-shadow:0 5px 15px #2c140c10}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ff520a}svg{display:block}a{color:#be3900}h1,h2,p{margin:0}small,.note{color:#686461;font-size:13px}.row,header,.brand,nav,form,.status{display:flex;align-items:center;gap:10px}header{max-width:1160px;margin:auto;height:84px;justify-content:space-between;padding:0 32px}.brand{font:1000 32px/1 Arial;letter-spacing:-2px;gap:6px}.brand svg{width:34px}.plain{padding:8px;background:none;font-size:14px}.pill{border-radius:32px;border:1px solid #e9e7e5;font-size:14px;background:#ffffffb0}.dark{background:#201e1d;color:white}.orange{background:#ff520a;color:#201e1d}.icon{width:42px;height:42px;border-radius:50%;padding:0}.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-main{margin:auto;width:min(960px,94%);min-height:min(740px,calc(100svh - 145px));display:flex;flex-direction:column;justify-content:center;padding:40px 3% 14px}
-.stage{display:grid;grid-template-columns:45% 55%;align-items:center;flex:1;gap:0}.mascot{display:grid;justify-items:center;position:relative;padding-top:0}.pet{background:none;padding:0;max-width:328px;width:98%;position:relative}.pet:hover{box-shadow:none}.pet svg{width:100%;overflow:visible}.pet .float{animation:bob 3.3s ease-in-out infinite;transform-origin:50% 80%}.pet .eye{transform-origin:center;transform-box:fill-box;animation:blink 5.4s infinite}.pet.talk .mouth{transform-origin:center;transform-box:fill-box;animation:say .35s alternate infinite}.pet.bounce{animation:jump .55s}.chip{background:#fff;border-radius:22px;padding:6px 16px;font-weight:700;font-size:14px;box-shadow:0 5px 14px #2c140c10}.chip i{background:#ff520a;display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
-@keyframes bob{50%{transform:translateY(-9px) rotate(-2deg)}}@keyframes jump{50%{transform:translateY(-18px) rotate(6deg)}}@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}@keyframes say{to{transform:scaleY(.28)}}
-.bubble{background:#fff;border-radius:36px;position:relative;box-shadow:0 10px 50px #4223120c,0 0 0 1px #eeeae7;padding:clamp(22px,3vw,38px)}.bubble:before{content:"";position:absolute;background:inherit;width:36px;height:36px;box-shadow:-1px 1px 0 #eeeae7;left:-17px;top:52%;transform:rotate(45deg);border-radius:6px}.hi{font-size:16px;color:#be3900;font-weight:bold;margin-bottom:4px}h1{font-size:clamp(23px,2.3vw,31px);letter-spacing:-.06em;line-height:1.35;margin-bottom:21px}.list{display:grid;gap:9px}.list button{background:#f8f7f6;justify-content:flex-start;text-align:left;gap:12px;padding:11px 14px;font-size:15px}.list button:hover{background:#fff0e9}.list b{display:grid;place-items:center;background:white;border-radius:12px;width:34px;height:34px;color:#be3900;flex-shrink:0}.list button:after{content:'↗';margin-left:auto;color:#be3900}.list button:nth-child(even) b{color:#be3900}.smalllink{background:none;font-size:13px;padding:6px;color:#686461}.bottom{max-width:764px;width:100%;margin:36px auto 0;text-align:center}.bottom form{padding:10px;border:1px solid #e1dedb;border-radius:36px;background:#fff;box-shadow:0 9px 24px #2c140c10}.bottom input{flex:1;width:0;margin-left:14px;border:0;outline:0;min-height:40px;background:none}.bottom form:focus-within{outline:2px solid #be3900}.bottom .note{margin-top:10px;min-height:20px;color:#686461}#mic{background:#fff0e9}#mic.record{background:#ffbca6}.messages{max-height:295px;overflow:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;padding-right:3px}.line{align-self:flex-start;white-space:pre-line;overflow-wrap:anywhere}.me{align-self:flex-end;background:#fff0e9;padding:9px 14px;border-radius:17px 17px 4px 17px;max-width:90%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{font-size:14px;border:1px solid #e9e7e5;padding:10px 13px}.split{justify-content:space-between}.muted{color:#686461}.space{margin-top:14px}.timer{margin:16px auto;width:120px;height:120px;border:7px solid #ff520a;border-radius:50%;display:grid;place-items:center;font:800 52px Arial}.center{text-align:center}progress{width:100%;accent-color:#ff520a}.danger{color:#a23026;background:#fff0e9}.warn{font-size:14px;color:#8d3f20;margin:12px 0}footer{margin:14px auto 22px;justify-content:center;font-size:13px;color:#686461;flex-wrap:wrap}dialog{border:0;border-radius:26px;padding:26px;width:min(92vw,460px);color:inherit;background:#fff;box-shadow:0 20px 80px #12352b2e}dialog::backdrop{background:#18392b59;backdrop-filter:blur(5px)}dialog p{margin:12px 0;font-size:15px}dialog input:not([type=checkbox]),dialog select{display:block;width:100%;padding:12px;border:1px solid #e9e7e5;border-radius:13px;margin:12px 0;font-size:16px}dialog label{display:block;margin:10px 0}dialog button{border:1px solid #e9e7e5}.wide{width:100%}[hidden]{display:none!important}
-@media(max-width:760px){header{height:62px;padding:0 14px}.brand{font-size:27px}.brand svg{width:29px}nav{gap:5px}nav .pill{padding:9px 12px}main{width:96%;border-radius:27px;padding:10px 14px 14px;min-height:calc(100svh - 115px)}.stage{display:flex;flex-direction:column;justify-content:center}.mascot{padding:0;margin:0 0 15px}.pet{width:clamp(118px,23vh,192px)}.chip{font-size:12px;position:absolute;left:94%;bottom:15%;white-space:nowrap;padding:4px 8px}.bubble{border-radius:24px;width:100%;padding:18px}.bubble:before{width:22px;height:22px;box-shadow:-1px -1px 0 #eeeae7;top:-10px;left:calc(50% - 11px)}h1{font-size:22px;margin-bottom:13px}.hi{font-size:14px}.list{gap:6px}.list button{padding:7px 9px;gap:8px;font-size:14px}.list b{width:30px;height:30px}.bottom{margin-top:16px}.bottom form{padding:6px;gap:4px}.bottom input{margin-left:7px;font-size:16px}.bottom .note{font-size:12px}.messages{max-height:32vh}footer{margin:6px auto}.status{display:none}body.active .pet{width:108px}body.active .chip{display:none}}
+*{box-sizing:border-box}
+body{margin:0;height:100svh;display:flex;flex-direction:column;background:#fff;color:#201e1d;font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.04em;word-break:keep-all}
+button,input{color:inherit;font:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:#fff;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:12px 16px;transition:.2s}
+button:hover{box-shadow:0 5px 15px #2c140c10}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #ff520a}
+svg{display:block}a{color:#be3900}h1,h2,p{margin:0}.note{color:#686461;font-size:13px}
+.row,header,.brand,nav,form{display:flex;align-items:center;gap:10px}.split{justify-content:space-between}.space{margin-top:14px}.center{text-align:center}.wide{width:100%}
+header,main,footer{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
+header{height:64px;justify-content:space-between;flex-shrink:0}
+.brand{font:1000 27px/1 Arial;letter-spacing:-2px;gap:6px;color:#191817}.brand svg{width:30px}
+.plain{padding:8px;background:none;font-size:14px}.pill{border-radius:32px;border:1px solid #e9e7e5;font-size:14px;padding:8px 13px}nav{gap:4px}
+.dark{background:#201e1d;color:#fff}.icon{width:42px;height:42px;border-radius:50%;padding:0;flex-shrink:0}
+.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.hero{display:flex;align-items:center;gap:22px;padding:6px 0 16px;flex-shrink:0}
+.pet{background:none;padding:0;width:132px;flex-shrink:0;border-radius:45%}.pet:hover{box-shadow:none}.pet:disabled{opacity:1}.hero:has(#hint[hidden]){justify-content:center}.pet svg{width:100%;overflow:visible}
+.pet .float{animation:bob 3.3s ease-in-out infinite;transform-origin:50% 80%}.pet .eye{transform-origin:center;transform-box:fill-box;animation:blink 5.4s infinite}
+.pet.talk .mouth{transform-origin:center;transform-box:fill-box;animation:say .35s alternate infinite}.pet.bounce{animation:jump .55s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes jump{50%{transform:translateY(-14px) rotate(6deg)}}@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}@keyframes say{to{transform:scaleY(.28)}}
+.bubble{flex:1;min-width:0;position:relative;background:#fff3eb;border-radius:24px;padding:15px 20px 13px}
+.bubble:before{content:"";position:absolute;left:-7px;top:50%;width:18px;height:18px;margin-top:-9px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.bubble p{font-size:13px;font-weight:700;color:#be3900}
+#slide{width:100%;justify-content:flex-start;text-align:left;background:none;padding:3px 0;min-height:56px;font-size:19px;line-height:1.35;letter-spacing:-.05em;border-radius:8px;opacity:1;transition:opacity .45s}
+#slide:hover{box-shadow:none;color:#9d3000}#slide.out{opacity:0}#slide:after{content:"↗";color:#be3900;margin-left:auto;font-size:16px}
+#chat{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid #f0ecea}
+.messages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:16px 2px 8px;scrollbar-width:thin}
+.line{align-self:flex-start;flex-shrink:0;max-width:84%;background:#f6f4f2;padding:10px 15px;border-radius:5px 19px 19px 19px;white-space:pre-line;overflow-wrap:anywhere;animation:pop .22s}
+.me{align-self:flex-end;background:#ff520a;color:#201e1d;border-radius:19px 19px 5px 19px}
+.sourceTag{background:none;padding:4px 2px 0;margin-bottom:-6px;font-size:12px;color:#a03900;font-weight:700}
+.wait{color:#a03900;letter-spacing:.15em}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.actions{display:flex;gap:7px;flex-wrap:wrap;padding:4px 0 8px;flex-shrink:0}.actions button{font-size:14px;border:1px solid #e9e7e5;border-radius:20px;padding:8px 14px}.actions .dark{border-color:#201e1d}
+.smalllink{background:none;font-size:13px;padding:6px;color:#686461}
+#coach{flex:1;min-height:0;overflow-y:auto;border-top:1px solid #f0ecea;padding:20px 0}.timer{margin:16px auto;width:120px;height:120px;border:7px solid #ff520a;border-radius:50%;display:grid;place-items:center;font:800 52px Arial}progress{width:100%;accent-color:#ff520a}
+.danger{color:#a23026;background:#fff0e9}.warn{font-size:14px;color:#8d3f20;margin:12px 0}
+.bottom{flex-shrink:0;padding-top:4px;text-align:center}.bottom form{gap:6px;padding:7px;border:1px solid #e1dedb;border-radius:36px;background:#fff;box-shadow:0 9px 24px #2c140c10}
+.bottom input{flex:1;width:0;margin-left:12px;border:0;outline:0;min-height:40px;background:none;font-size:16px}.bottom form:focus-within{outline:2px solid #be3900}
+#mic{background:#fff0e9}#mic.record{background:#ffbca6}#send{background:#ff520a;color:#fff}#send:hover{background:#dd4200}
+.autoRow{display:flex;align-items:center;justify-content:center;gap:4px 10px;flex-wrap:wrap;margin-top:9px}.autoBtn{font-size:12px;padding:5px 12px;border:1px solid #e9e7e5;border-radius:20px;color:#686461}.autoBtn[aria-pressed=true]{color:#be3900;border-color:#ffc9b0;background:#fff6f1}
+#sync{font-size:12px;color:#706964;margin-top:3px}
+footer{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#686461;flex-shrink:0;padding-bottom:6px}
+dialog{border:0;border-radius:26px;padding:26px;width:min(92vw,460px);max-height:88svh;overflow:auto;color:inherit;background:#fff;box-shadow:0 20px 80px #12352b2e}dialog::backdrop{background:#2b1a1259;backdrop-filter:blur(5px)}dialog p{margin:12px 0;font-size:15px}
+dialog input:not([type=checkbox]){display:block;width:100%;padding:12px;border:1px solid #e9e7e5;border-radius:13px;margin:12px 0;font-size:16px}dialog label{display:block;margin:10px 0}dialog button{border:1px solid #e9e7e5;min-height:42px}
+[hidden]{display:none!important}
+@media(max-width:600px){header,main,footer{padding-left:14px;padding-right:14px}header{height:54px}.brand{font-size:24px}.hero{gap:14px;padding:2px 0 12px}.pet{width:88px}.bubble{padding:11px 15px 9px;border-radius:20px}#slide{font-size:16px;min-height:48px}.line{max-width:88%;font-size:15px}.note{font-size:12px}#sync{font-size:11px}}
+@media(max-height:560px){.pet{width:64px}#sync,footer{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.brand{color:#191817}.pet{border-radius:45%}.pet svg{transform:rotate(-3deg)}.hi{font-size:15px}.list button:hover{color:#9d3000}#send{background:#ff520a;color:white}#send:hover{background:#dd4200}#sync{font-size:12px;color:#706964;margin:4px auto 0}.chip{box-shadow:none;background:none}.bubble{min-width:0}.messages{min-height:90px}button:disabled{transform:none}.bottom .note{margin-top:11px}@media(max-width:760px){main{min-height:0}.chip{display:none}header{height:58px}.bottom{padding-bottom:3px}.pet{width:clamp(125px,21svh,188px)}.bubble{padding:18px}.brand{font-size:24px}.plain{padding:4px 6px}nav .pill{padding:7px 9px}nav{gap:2px}#sync{font-size:11px}}@media(max-width:365px){.brand svg{display:none}h1{font-size:19px}.list button{font-size:13px}}
-.sourceTag{font-size:12px;color:#a03900;font-weight:700;margin-bottom:-8px}.messages .line{flex-shrink:0}blockquote{margin:12px 0;padding:12px;border-radius:14px;background:#fff3eb;overflow-wrap:anywhere}#modal{max-height:88svh;overflow:auto}#modal button{min-height:42px}.autoRow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:11px}.bottom .autoRow .note{margin:0}.autoBtn{font-size:12px;padding:5px 12px;border:1px solid #e9e7e5;border-radius:20px;color:#686461}.autoBtn[aria-pressed=true]{color:#be3900;border-color:#ffc9b0;background:#fff6f1}#sample{white-space:pre-wrap}</style>
+</style>
 <body>
 <header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#FF520A" d="M3 23Q3 15 10 11Q7 2 12 2Q16 2 17 9H21Q24 2 28 5Q31 7 27 12Q34 17 33 25Q32 32 18 32Q3 32 3 23"/></svg>rilpy</div>
-<nav><button id="home" class="plain" title="첫 화면">처음으로</button><button class="icon" id="sound" aria-label="목소리 설정"></button><button class="pill" id="feedback">피드백</button></nav></header>
+<nav><button id="home" class="plain" title="대화를 지우고 새로 시작">새 대화</button><button class="icon" id="sound" aria-label="목소리 설정"></button><button class="pill" id="feedback">피드백</button></nav></header>
 <main>
-<div class="stage"><div class="mascot"><button class="pet" id="pet" aria-label="릴피 인사 듣기">
+<div class="hero"><button class="pet" id="pet" aria-label="릴피 인사 듣기">
 <svg viewBox="0 0 340 300" role="img" aria-label="두 귀와 작은 미소가 있는 주황색 릴피">
 <ellipse cx="170" cy="275" rx="94" ry="6" fill="#201709" opacity=".055"/>
 <g class="float">
@@ -25,21 +64,17 @@ main{margin:auto;width:min(960px,94%);min-height:min(740px,calc(100svh - 145px))
 <path class="mouth" d="M158 178C161 192 179 192 182 178" fill="none" stroke="#211814" stroke-width="6" stroke-linecap="round"/>
 <g fill="#ff976c"><ellipse cx="105" cy="189" rx="12" ry="6"/><ellipse cx="235" cy="189" rx="12" ry="6"/></g>
 </g></svg></button>
-<span class="chip"><i></i><span id="state">릴피</span></span></div>
-<div class="bubble" id="bubble"><section id="intro"><p class="hi">안녕, 나는 릴피예요!</p><h1>이런 걸 물어볼 수 있어요!</h1><div class="list" id="list"></div>
-<div class="row split space"><small>질문을 눌러 시작해 보세요</small><button class="smalllink" id="more">다른 질문 ↻</button></div></section>
-<section hidden id="chat"><div class="row split"><b>릴피와 대화</b><button class="smalllink" id="examples">질문 보기</button></div><div id="messages" class="messages space" aria-live="polite"></div><div class="actions" id="actions"></div></section>
+<div class="bubble" id="hint"><p>이런 걸 물어볼 수 있어요!</p><button type="button" id="slide">목이 뻐근해. 같이 풀어 줄래?</button></div></div>
+<section id="chat" aria-label="릴피와 대화"><div id="messages" class="messages" aria-live="polite"></div><div class="actions" id="actions"></div></section>
 <section id="coach" hidden class="center"><small id="step"></small><h2 id="cue"></h2><div class="timer" id="timer"></div><progress id="bar"></progress><p class="warn">불편하거나 어지러우면 바로 멈춰요.</p><div class="row"><button class="wide dark" id="pause">일시 정지</button><button class="wide danger" id="stop">그만하기</button></div></section>
-</div></div>
-<div class="bottom"><form id="form"><input id="q" aria-label="릴피에게 질문" maxlength="240" placeholder="릴피에게 물어보세요" autocomplete="off"><button type="button" class="icon" id="mic" aria-label="음성 입력"></button><button class="icon dark" aria-label="보내기" id="send"></button></form>
+<div class="bottom"><form id="form"><input id="q" aria-label="릴피에게 질문" maxlength="240" placeholder="릴피에게 물어보세요" autocomplete="off"><button type="button" class="icon" id="mic" aria-label="음성 입력"></button><button class="icon" aria-label="보내기" id="send"></button></form>
 <div class="autoRow"><p id="status" class="note" role="status">필요한 질문만 Google 무료 Gemini로 보내요. 이름·건강 정보는 넣지 마세요.</p><button type="button" id="auto" class="autoBtn" aria-pressed="true">Gemini 자동 켜짐</button></div><p id="sync" role="status"></p></div></main>
-<footer class="row"><b>MR-1</b> · 국내 성인용 시연<button id="info" class="smalllink">이용 안내와 출처 ↗</button></footer>
+<footer><b>MR-1</b> · 국내 성인용 시연 <button id="info" class="smalllink">이용 안내와 출처 ↗</button></footer>
 <dialog id="modal"><div class="row split"><h2 id="title"></h2><button id="close" class="icon" aria-label="닫기">✕</button></div><div id="body"></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),click=(id,f)=>$(id).onclick=f,txt=(id,t)=>$(id).textContent=t,show=(id,b)=>$(id).hidden=!b;
 const icon=d=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-const paths=['M8 3v6l-5 3v7h18v-7l-5-3V3M9 14q3 4 6 0','M3 17v-5l5-3V4m8 0v5l5 3v5M8 9q4 4 8 0M4 14l3 1v4M20 14l-3 1v4','M7 20v-3l-4-6q-1-3 2-2l3 3V5q1-2 2 0v5-7q2-2 3 0v7-6q2-2 3 0v6-4q2-2 3 0v7l-3 5v2z','M6 3v8l-2 5q-1 4 4 4h11q4-2 0-4l-6-3-1-10M7 13l2 2'];
 $('mic').innerHTML=icon('M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v3M9 21h6');
 $('send').innerHTML=icon('M12 20V4m-7 7 7-7 7 7');
 const cues={"hi":"안녕! 나는 릴피야. 오늘은 어디부터 가볍게 풀어 볼까요?","check":"시작하기 전에, 지금 상태를 확인해 주세요.","ready":"편한 범위에서 천천히 따라 해요. 불편하면 바로 멈춰요.","left":"왼쪽 어깨 쪽으로, 살짝 기울여요.","right":"오른쪽 어깨 쪽으로, 살짝 기울여요.","front":"천천히 정면으로 돌아와요.","two":"둘.","one":"하나.","up":"날개뼈를 살짝 모으고, 팔을 천천히 올려요.","down":"팔을 천천히 내려요.","palm":"손바닥이 위를 보게, 천천히 돌려요.","back":"손바닥이 아래를 보게 돌려요.","footL":"왼발을 살짝 들고, 발끝을 몸 쪽으로 당겨요.","footR":"오른발을 살짝 들고, 발끝을 몸 쪽으로 당겨요.","away":"발끝을 천천히 앞쪽으로 밀어요.","rest":"편하게 내려놓고 쉬어요.","finish":"잘했어요! 잠시 쉬면서 몸이 어떤지 살펴봐요.","pause":"잠깐 멈출게요. 편한 자세로 돌아와요.","stop":"여기서 마칠게요. 불편하면 더 하지 마세요.","hold":"지금은 운동을 쉬고, 먼저 의료진에게 확인해 주세요.","neck":"목 옆을 가볍게 늘려 볼까요?","shoulder":"벽 앞에서 어깨를 천천히 움직여 봐요.","wrist":"손바닥을 부드럽게 뒤집어 볼까요?","ankle":"의자에 앉아 발목을 풀어 봐요.","help":"목, 어깨, 손목, 발목 중에서 하나를 골라 주세요.","again":"좋아요! 한 번 더 해볼게요.","wait":"지금은 잠깐 쉬어 가요."};
@@ -50,11 +85,12 @@ const zones=[
  ['wrist','손목을 편하게 풀어 볼까?','손바닥 뒤집기','앉아서 팔꿈치를 옆구리에 가볍게 붙이고 직각으로 굽혀요. 손에 힘을 빼고 아래팔을 천천히 돌려요.',['palm','back']],
  ['ankle','앉아서 발목 운동을 해 볼래','발끝 당겼다 펴기','바퀴 없는 의자에 등을 세워 안정적으로 앉아요. 다리를 한쪽씩 살짝 들어 발끝을 몸 쪽으로 당겼다가 앞으로 밀어요.',['footL','away','rest','footR','away','rest']]
 ];
-const prompts=['릴피는 어떤 친구야?','음성으로 어떻게 물어봐?','오늘 기분 전환할 놀이 하나 알려 줘','짧게 응원해 줘!','독서 습관을 꾸준히 이어갈 작은 방법은?'];
+// 말풍선에 한 개씩 보여 주는 질문. 여기에 추가하면 슬라이드에도 나온다.
+const slides=['오늘 내 컨디션 어때?',zones[0][1],'왜 컨디션 점수가 낮아?',zones[1][1],'오늘 운동 강도를 낮추는 게 좋을까?','10km를 50분에 뛰려면 평균 페이스는?',zones[2][1],'어제 잘 잤어?','독서 습관을 꾸준히 이어갈 작은 방법은?',zones[3][1],'짧게 응원해 줘!','기분 전환할 놀이 하나 알려 줘'];
 const symptoms=/통증|아프|아파|아픔|쑤시|쑤셔|부종|부었|다쳤|다친|저리|저림|저려|저린|마비|어지|수술|병원|진단|질환|사고|두통|쓰러|흉통|숨이|다쳐|낙상|접질|힘이?빠|감각|멍이|찌릿|붓|열감|골절|골다공|부러|디스크|탈구|발열|균형|못걷|심한|심해|심하|악화|멍들|너무|넘어졌|불편해|뻗치|안움직|못움직/;
 const blocked='운동은 잠시 보류해요. 먼저 의료진에게 확인하세요. 갑작스러운 마비나 힘 빠짐, 호흡 곤란, 흉통, 큰 외상이 있으면 즉시 119에 연락하세요.';
 const checks=['최근 다쳤거나 심한 통증·붓기·열감, 팔이나 다리 저림·힘 빠짐, 심한 두통이나 어지럼, 균형·보행·배뇨 변화가 있나요?','해당 부위에 질환이나 수술 이력이 있거나 운동 제한을 안내받았나요?','지금 아픈 곳 없이 가볍게 뻐근한 정도이고, 안정된 자세에서 편하게 움직일 수 있나요?'];
-let muted=false,run=null,clock,seq=0,record,other=false,activeZone=null,stage=-1,audio=new Audio();
+let muted=false,run=null,clock,seq=0,record,activeZone=null,stage=-1,audio=new Audio();
 const note=t=>txt('status',t);
 function dialog(title,content){txt('title',title);$('body').innerHTML=content;if(!$('modal').open)$('modal').showModal()}
 click('close',()=>$('modal').close());$('modal').onclose=()=>$('body').replaceChildren();
@@ -76,18 +112,21 @@ click('sound',()=>{if(run){muted=!muted;cancelVoice();soundIcon();return}
  dialog('릴피 목소리','<p>인사와 운동 코칭은 Supertonic 3로 만든 한국어 합성 음성이에요. 타이머는 소리를 꺼도 계속 움직여요.</p><label><input type="checkbox" id="voiceOn"> 소리 켜기</label><button class="wide dark space" id="listen">릴피 목소리 듣기</button>');
  $('voiceOn').checked=!muted;$('voiceOn').onchange=e=>{muted=!e.target.checked;soundIcon();cancelVoice()};
  click('listen',()=>{muted=false;$('voiceOn').checked=true;soundIcon();speak('hi')})});
-function addButton(parent,text,fn,cls=''){let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;$(parent).append(b);return b}
-function list(){
- $('list').replaceChildren();
- (other?prompts:zones.map(v=>v[1])).forEach((q,i)=>{const b=addButton('list',q,()=>send(q));const badge=document.createElement('b');badge.innerHTML=other?'✦':icon(paths[i]);b.prepend(badge)});
- txt('more',other?'운동 질문 ↻':'다른 질문 ↻')
+function addButton(parent,text,fn,cls=''){let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;$(parent).append(b);if(parent==='actions')$('messages').scrollTop=$('messages').scrollHeight;return b}
+let slide=0,slideHold=false;
+function turnSlide(){
+ if(!slideHold&&!run&&!document.hidden){
+  $('slide').classList.add('out');
+  setTimeout(()=>{slide=(slide+1)%slides.length;txt('slide',slides[slide]);$('slide').classList.remove('out')},450)
+ }
+ setTimeout(turnSlide,4000)
 }
-list();click('more',()=>{other=!other;list()});
+txt('slide',slides[0]);setTimeout(turnSlide,4000);
+click('slide',()=>send($('slide').textContent));
+for(const [name,hold] of [['pointerenter',true],['focus',true],['pointerleave',false],['blur',false]])$('slide').addEventListener(name,()=>slideHold=hold);
 function view(mode){
- for(const id of ['intro','chat','coach'])show(id,id===mode);
- show('form',mode!=='coach');document.body.classList.toggle('active',mode!=='intro');
- $('pet').disabled=mode==='coach';$('feedback').disabled=mode==='coach';$('info').disabled=mode==='coach';
- txt('state',mode==='coach'?'코칭 중':mode==='chat'?'대화 중':'릴피')
+ show('chat',mode!=='coach');show('coach',mode==='coach');show('form',mode!=='coach');show('hint',mode!=='coach');
+ for(const id of ['pet','slide','feedback','info'])$(id).disabled=mode==='coach'
 }
 function bubble(t,me=false){
  const p=document.createElement('div');p.className='line'+(me?' me':'');p.textContent=t;
@@ -97,15 +136,16 @@ function reply(t,n){bubble(t);if(n)speak(n)}
 function clearActions(){$('actions').replaceChildren()}
 function act(t,f,c){return addButton('actions',t,()=>{clearActions();f()},c)}
 function cancel(){cancelVoice();if(record){record.onresult=null;record.abort();record=null}}
-function home(){cancelAI();priorAI="";cancel();clearInterval(clock);run=null;stage=-1;activeZone=null;clearActions();$('messages').replaceChildren();$('q').value='';other=false;list();view('intro');note(autoNote())}
-click('home',home);click('examples',home);
+const hello='안녕, 나는 릴피예요! 궁금한 걸 편하게 말해 주세요.\n말풍선의 질문을 눌러도 돼요.';
+function home(){cancelAI();priorAI="";cancel();clearInterval(clock);run=null;stage=-1;activeZone=null;clearActions();$('messages').replaceChildren();$('q').value='';view('chat');bubble(hello);note(autoNote())}
+click('home',home);
 click('pet',()=>{speak('hi');$('pet').classList.remove('bounce');void $('pet').offsetWidth;$('pet').classList.add('bounce')});
-function halt(key='risk'){stage=-1;activeZone=null;clearActions();if(key==='screening')reply(cues.screening,'screening');else reply(blocked,'hold');mark(key);act('첫 화면',home)}
+function halt(key='risk'){stage=-1;activeZone=null;clearActions();if(key==='screening')reply(cues.screening,'screening');else reply(blocked,'hold');mark(key)}
 function screen(i){
  stage=i;
  if(i===checks.length){stage=-1;const z=activeZone;
  reply(z[2]+' · 2회\n'+z[3]+'\n통증·저림·어지럼이 생기면 즉시 멈춰요.',z[0]);
- act('직접 시작 · '+duration(plan(z))+'초',()=>{if(z===activeZone)start(z)},'dark');act('취소',home);return}
+ act('직접 시작 · '+duration(plan(z))+'초',()=>{if(z===activeZone)start(z)},'dark');act('취소',()=>{activeZone=null;reply(cues.stop,'stop')});return}
  reply((i+1)+'/3   '+checks[i],i===0?'check':null);
  for(const v of ['예','아니요','모르겠어요'])act(v,()=>{cancelVoice();bubble(v,true);if(v===(i===2?'예':'아니요'))screen(i+1);else halt(v==='모르겠어요'?'screening':'risk')})
 }
@@ -138,10 +178,10 @@ click('pause',()=>{if(!run)return;if(!run.paused)return pause();
  const i=run.i?1+Math.floor((run.i-1)/chunk)*chunk:0;
  run.progress=duration(run.steps.slice(0,i));run.i=i-1;run.paused=false;txt('pause','일시 정지');next()
 });
-function end(finished){clearInterval(clock);run=null;activeZone=null;view('chat');let key=finished?'finish':'stop';reply(cues[key],key);note('새로운 통증이나 악화가 있다면 반복하지 말고 진료받으세요.');act('다른 질문 보기',home)}
+function end(finished){clearInterval(clock);run=null;activeZone=null;view('chat');let key=finished?'finish':'stop';reply(cues[key],key);note('새로운 통증이나 악화가 있다면 반복하지 말고 진료받으세요.')}
 click('stop',()=>end(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&run)end(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();cancelVoice();record?.abort()}});
-window.addEventListener('pagehide',home);
+window.addEventListener('pagehide',()=>{if(run)end(false);cancelVoice()});
 // The browser retains categories and examples only. Never persist free-form questions.
 const catalog={
  meal:['영양 · 식단','미지원','오늘 뭘 먹으면 좋을까?'],
@@ -240,7 +280,6 @@ click('feedback',feedback);
 function defer(key,t=cues[key],voice=key){
  reply(t,voice);if(voice===null)speak(null,t);mark(key);
  if(key==='km'||(key==='training'&&voice!==null))act('목표 페이스 계산 예시',()=>send('10km를 50분에 뛰려면 평균 페이스는?'),'dark');
- act('운동 질문 보기',home)
 }
 function pace(q){
  const km=Number(q.match(/(\d+(?:\.\d+)?)(?:km|키로|킬로)/i)?.[1]);
@@ -278,7 +317,8 @@ const rulesReady=(async()=>{
  try{const res=await fetch('rules.json',{cache:'no-cache',credentials:'same-origin'});if(res.ok)rules=parseRules(await res.text())}catch{}
 })();
 const autoKey='rilpy.auto.v1';
-let autoAI=true,priorAI='',aiRun=0,controller=null;
+let autoAI=true,priorAI='',aiRun=0,controller=null,waiting=null;
+function waitDone(){waiting?.remove?.();waiting=null}
 try{autoAI=localStorage.getItem(autoKey)!=='off'}catch{}
 function cancelAI(){
  ++aiRun;
@@ -291,7 +331,7 @@ function showAuto(){
 }
 click('auto',()=>{
  autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
- if(!autoAI){const waiting=!!controller;cancelAI();priorAI='';if(waiting){clearActions();act('질문 보기',home)}}
+ if(!autoAI){const busyAI=!!controller;cancelAI();priorAI='';if(busyAI){clearActions();waitDone()}}
  showAuto();note(autoNote())
 });
 showAuto();
@@ -307,8 +347,8 @@ async function askAI(t,previous){
 async function generateAI(t,prev){
  const request=++aiRun;controller=new AbortController();
  const ac=controller,timer=setTimeout(()=>ac.abort(),25000);
- clearActions();note('Gemini에 물어보는 중이에요…');
- act('답변 취소',()=>{cancelAI();note('응답 대기를 취소했어요.');act('질문 보기',home)});
+ clearActions();waitDone();waiting=bubble('···');waiting.className='line wait';note('Gemini에 물어보는 중이에요…');
+ act('답변 취소',()=>{cancelAI();waitDone();note('응답 대기를 취소했어요.')});
  let result;
  try{
   const res=await fetch(aiURL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
@@ -316,7 +356,7 @@ async function generateAI(t,prev){
   if(!res.ok)throw Error();result=await res.json()
  }catch{result={status:'unavailable'}}finally{clearTimeout(timer)}
  if(request!==aiRun)return;
- controller=null;clearActions();
+ controller=null;clearActions();waitDone();
  if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!restrictedRilpy(result.text,rules)){
   priorAI=result.text;originLabel('Gemini · AI 답변');bubble(result.text);note('Gemini · 후속 질문에는 직전 AI 답변만 참고해요.');
   speak(null,result.text);
@@ -324,9 +364,41 @@ async function generateAI(t,prev){
   const msg=result?.status==='limit'?'무료 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.':result?.status==='blocked'?'이 질문은 안전하게 답하기 어려워요.':'지금은 Gemini 응답을 받을 수 없어요. 기기 기능은 계속 쓸 수 있어요.';
   reply(msg);if(result?.status==='blocked')mark('unsupported');note('기기 안내 · AI 답변 없음')
  }
- act('질문 보기',home)
 }
 
+// MR-1 엔진 결과. engine.json은 게시할 때 최신 mr1.cjs로 다시 만든다. 엔진 계산식은 공개 파일에 없다.
+let engine=null,engineDay=0;
+const engineReady=(async()=>{
+ try{const res=await fetch('engine.json',{cache:'no-cache',credentials:'same-origin'});const data=res.ok?await res.json():null;if(data?.schema===1&&data.samples?.length)engine=data}catch{}
+})();
+function engineKind(t){
+ if(/러닝|런닝|달리|달려|뛰|뛸|km|킬로|키로|먹|식단|식사|습관|약/i.test(t))return '';
+ if(/왜|이유|근거/.test(t)&&/컨디션|점수|회복/.test(t))return 'why';
+ if(/운동강도|운동(을|은)?(해도|쉬|줄|할까)|가장신경|신경써야/.test(t))return 'action';
+ if(/심박변이|hrv/i.test(t))return 'hrv';
+ if(/심박/.test(t))return 'rest';
+ if(/잘잤|잤어|잤는|수면시간|수면은|수면어/.test(t))return 'sleep';
+ if(/컨디션|회복상태|회복됐|회복은|몸상태/.test(t))return 'today';
+ return ''
+}
+async function answerEngine(kind,part){
+ const request=aiRun;await engineReady;if(request!==aiRun)return;
+ if(!engine){reply('지금은 MR-1 결과를 불러올 수 없어요. 잠시 후 다시 물어봐 주세요.');return}
+ const day=engine.samples[engineDay%engine.samples.length],r=part?day[part]:day,v=day.values;
+ const compare=x=>x.name+' '+x.today+' (평소 '+x.usual+')';
+ const score='컨디션 점수는 '+r.score+'점, ‘'+r.grade+'’이에요.';
+ const answers={
+  today:()=>score+'\n'+r.reason+'\n'+r.action,
+  why:()=>score+' 수면과 회복 신호를 평소와 비교한 결과예요.\n'+Object.values(v).map(x=>'· '+compare(x)).join('\n')+'\n'+r.reason,
+  action:()=>r.action+'\n'+r.reason
+ };
+ const text=answers[kind]?answers[kind]():v[kind]?compare(v[kind])+'예요.\n'+r.action:'이 가상 기록에는 해당 측정값이 없어요.';
+ originLabel('MR-1 엔진 · 가상 기록 ‘'+day.label+'’');reply(text);speak(null,text);
+ note('기기가 아직 연결되지 않아 가상 기록으로 보여 드려요. Gemini 미사용');
+ if(day.ask&&!part){act('피곤해요',()=>{bubble('피곤해요',true);return answerEngine('action','tired')});act('괜찮아요',()=>{bubble('괜찮아요',true);return answerEngine('action','fine')})}
+ if(kind!=='why')act('왜 그래?',()=>{bubble('왜 그래?',true);return answerEngine('why')});
+ act('다른 날 기록 보기',()=>{engineDay++;return answerEngine('today')})
+}
 function decide(t){
  if(/식단|식사|뭐먹|뭘먹|아침밥|점심|저녁|메뉴|먹|음식|영양|단백질|탄수화물|칼로리|열량|다이어트|보충제|섭취/.test(t))return /단백질|칼로리|영양소|열량|탄수화물|섭취량/.test(t)?'food':'meal';
  if(/자세|착지|보폭|주법/.test(t))return 'form';
@@ -338,18 +410,19 @@ function decide(t){
 }
 async function send(t){
  t=t.trim();if(!t||run)return;
- cancelAI();const prevReply=priorAI;priorAI='';cancel();view('chat');$('q').value='';clearActions();bubble(t,true);note('기기 규칙 · Gemini 미사용');
+ cancelAI();waitDone();const prevReply=priorAI;priorAI='';cancel();view('chat');$('q').value='';clearActions();bubble(t,true);note('기기 규칙 · Gemini 미사용');
  const clean=t.normalize("NFKC").replace(/\s/g,'');
  if(/^(그만|중단|취소|멈춰)(해|줘|할래|하기)?[.!]?$/.test(clean)){stage=-1;activeZone=null;reply(cues.stop,'stop');return}
  if(stage>=0&&/^(예|네|아니요|아뇨|아니|모르겠어요)[.!]?$/.test(clean)){if(/모르/.test(clean))return halt("screening");if((/^예|^네/.test(clean)!==(stage===2)))return halt();screen(stage+1);return}
  if(stage>=0||activeZone){halt(symptoms.test(clean)?'risk':'screening');return}
  stage=-1;activeZone=null;
  if(symptoms.test(clean))return halt();
- if(privateRilpy(t)){reply('개인정보와 민감한 정보는 빼고 가상 질문으로 다시 물어봐 주세요.');act('질문 보기',home);return}
+ if(privateRilpy(t)){reply('개인정보와 민감한 정보는 빼고 가상 질문으로 다시 물어봐 주세요.');return}
+ const kind=engineKind(clean);if(kind)return answerEngine(kind);
  const k=decide(clean);
  if(k==='pace'){
  const answer=pace(clean);
- if(answer){reply(answer);speak(null,answer);act('다른 질문 보기',home)}
+ if(answer){reply(answer);speak(null,answer)}
  else{reply(cues.pace,'pace');act('10km · 50분 예시',()=>send('10km 50분 평균 페이스'))}return
  }
  if(k==='form')return defer(k,'지금은 자세를 분석할 영상이나 동작 센서가 없어서 주법을 판단하기 어려워요.','unsupported');
@@ -365,13 +438,12 @@ async function send(t){
  }
  if(match.length||/허리|무릎|등이|스트레칭|근육|종아리|운동|코칭|가슴|손가락|팔꿈치/.test(clean))return defer('body','지금은 목·어깨·손목·발목의 정해진 동작만 안내할 수 있어요. 다른 부위나 동작은 아직 준비 중이에요.','help');
  if(/^(고마워|고마워요|감사합니다|땡큐)[.?!~]*$/.test(clean))reply('언제든 불러 주세요!');
- else if(/^(뭐할수있어|무엇을할수있어|뭘할수있어|릴피사용법|사용법|도움말|뭐할수있니)[.?!~]*$/.test(clean))reply('목·어깨·손목·발목의 가벼운 동작과 목표 페이스 계산을 도와드려요. 일반 습관 질문은 필요할 때 Gemini가 답해요.');
+ else if(/^(뭐할수있어|무엇을할수있어|뭘할수있어|릴피사용법|사용법|도움말|뭐할수있니)[.?!~]*$/.test(clean))reply('가상 기록으로 오늘 컨디션을 설명하고, 목·어깨·손목·발목의 가벼운 동작과 목표 페이스 계산을 도와드려요. 일반 습관 질문은 필요할 때 Gemini가 답해요.');
  else if(/음성|마이크/.test(t))reply('마이크를 누르고 가상 질문을 말해 보세요. 인식된 글을 확인하고 보내기를 눌러요.');
  else if(/응원/.test(t))reply(cues.motivate,'motivate');
  else if(/기분 전환|놀이/.test(t)){reply(cues.play);speak(null,cues.play)}
  else if(/^(안녕|반가워|릴피야|안녕하세요|릴피는어떤친구야|넌누구야)[.?!~]*$/.test(clean))reply(cues.hi,'hi');
  else return askAI(t,prevReply);
- act('운동 질문 보기',home)
 }
 $('form').onsubmit=e=>{e.preventDefault();send($('q').value)};
 click('mic',()=>{
@@ -387,8 +459,9 @@ click('mic',()=>{
  try{r.start();$('mic').classList.add('record');note('듣고 있어요… 마이크를 다시 누르면 멈춰요.')}catch{r.onend();r.onerror()}
  })
 });
-click('info',()=>dialog('릴피 이용 안내','<p>성인을 위한 기능 시연이에요. 실제 질환의 진단이나 치료에는 사용할 수 없어요. 불편하면 바로 멈추세요.</p><p>동작과 문진은 기기에서 처리해요. 로그인 없이 동작 안내와 목표 페이스 계산을 이용할 수 있어요. 기기에서 답하기 어려운 일반 습관·대화 질문은 Google 무료 Gemini API로 자동 전송해요. 후속 질문에는 직전 AI 답변을 함께 보낼 수 있어요. Google이 입력과 답변을 서비스 개선에 쓰거나 검토할 수 있으니 건강·개인·회사 정보를 입력하지 마세요. 입력창 아래 ‘Gemini 자동’을 누르면 끌 수 있어요. 피드백에서 이 기기 기록을 확인하고 지울 수 있어요. 답하지 못한 유형은 중복 방지용 임의 번호와 함께 개발자의 Drive에 자동 집계돼요. 실제 개인정보는 입력하지 마세요.</p><p>동작 참고 · NHS inform</p><div id="sources"></div><p class="note">릴피의 한국어 고정 안내는 Supertonic 3 F2 합성 음성이에요. 음성 인식은 기기 및 서비스에 따라 다를 수 있어요.</p><a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener noreferrer">음성 모델</a> · <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">Gemini 약관</a>'));
-$('info').addEventListener('click',()=>{const base='https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/',arm=base+'arm-shoulder-and-hand-problems-and-conditions/';
+click('info',()=>dialog('릴피 이용 안내','<p>성인을 위한 기능 시연이에요. 실제 질환의 진단이나 치료에는 사용할 수 없어요. 불편하면 바로 멈추세요.</p><p>컨디션 답변은 MR-1 엔진이 가상 기록을 분석한 결과예요. 실제 측정값이 아니에요. 동작과 문진은 기기에서 처리해요. 로그인 없이 동작 안내와 목표 페이스 계산을 이용할 수 있어요. 기기에서 답하기 어려운 일반 습관·대화 질문은 Google 무료 Gemini API로 자동 전송해요. 후속 질문에는 직전 AI 답변을 함께 보낼 수 있어요. Google이 입력과 답변을 서비스 개선에 쓰거나 검토할 수 있으니 건강·개인·회사 정보를 입력하지 마세요. 입력창 아래 ‘Gemini 자동’을 누르면 끌 수 있어요. 피드백에서 이 기기 기록을 확인하고 지울 수 있어요. 답하지 못한 유형은 중복 방지용 임의 번호와 함께 개발자의 Drive에 자동 집계돼요. 실제 개인정보는 입력하지 마세요.</p><p>동작 참고 · NHS inform</p><div id="sources"></div><p class="note">릴피의 한국어 고정 안내는 Supertonic 3 F2 합성 음성이에요. 음성 인식은 기기 및 서비스에 따라 다를 수 있어요.</p><a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener noreferrer">음성 모델</a> · <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">Gemini 약관</a>'));
+$('info').addEventListener('click',()=>{if(engine){const v=document.createElement('p');v.className='note';v.textContent='MR-1 엔진 버전 '+engine.engine;$('body').append(v)}const base='https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/',arm=base+'arm-shoulder-and-hand-problems-and-conditions/';
  [base+'neck-and-back-problems-and-conditions/exercises-for-neck-problems',arm+'exercises-for-shoulder-problems',arm+'exercises-for-wrist-hand-and-finger-problems/','https://www.nhsinform.scot/healthy-living/preventing-falls/keeping-well/strength-and-balance-exercises'].forEach((url,i)=>{
  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noreferrer';a.textContent=['목','어깨','손목','발목'][i];$('sources').append(a,'　')})});
+home();
 </script></body></html>
