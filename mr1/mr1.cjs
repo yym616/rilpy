@@ -44,6 +44,21 @@ function stats(hist){
 }
 
 const margin={sleep:10,rest:1,hrv:3};
+// 학습으로 바뀌는 규칙. 처음 값은 사람이 정했고 train_mr1.cjs가 시험을 통과한 값만 바꾼다.
+// 5시간 이하 수면, 큰 심박 변화, 측정 오류 거르기는 안전 규칙이라 여기에 넣지 않는다.
+const initialRules={version:'초기값',weights:{sleep:.5,hrv:.35,rest:.15},cut:{sleep:30,rest:.75,hrv:.75}};
+const ruleLimits={weights:{sleep:[.05,.8],hrv:[.05,.8],rest:[.05,.8]},cut:{sleep:[15,90],rest:[.4,2],hrv:[.4,2]}};
+let rules=initialRules;
+function setRules(next){
+ if(next==null)return rules=initialRules;
+ for(const group of ['weights','cut'])for(const [k,[a,b]] of Object.entries(ruleLimits[group])){
+   const v=next[group]?.[k];
+   if(!num(v)||v<a||v>b)throw Error('규칙 값이 허용 범위를 벗어났습니다. '+group+'.'+k);
+ }
+ if(Math.abs(core.reduce((s,k)=>s+next.weights[k],0)-1)>1e-9)throw Error('점수 비중의 합은 1이어야 합니다.');
+ if(typeof next.version!=='string'||!next.version)throw Error('규칙 버전이 없습니다.');
+ return rules={version:next.version,weights:{...next.weights},cut:{...next.cut}}
+}
 // v0.7 internal trial. One row per calendar day, including gaps. Day 28 is Friday.
 const tiers=['매우 낮음','낮음','보통','좋음','매우 좋음'];
 const gradeOf=n=>n===null?'산출 보류':tiers[[50,70,85,95].filter(x=>n>=x).length];
@@ -121,22 +136,22 @@ function calculate({rows:hist,today:t,notes,problems}){
  const soften=z=>z*(1-(z>0?.25:.5)*Math.max(0,1-Math.abs(z)/2.5));
  const convert=(z,k)=>100/(1+Math.exp(-1.2*(clamp(z,-3,notes.includes(k)?0:2)+.5)));
  const points=(z,k)=>convert(soften(z),k);
- const score=missing.length?null:Math.round(.5*sleep+.35*points(zh,'hrv')+.15*points(-zr,'rest'));
+ const score=missing.length?null:Math.round(rules.weights.sleep*sleep+rules.weights.hrv*points(zh,'hrv')+rules.weights.rest*points(-zr,'rest'));
  // Provisional coaching limits, independent of the score.
  const shortNight=usable(t,'sleep')&&t.sleep<=300;
  const caution=(num(zr)&&zr>=3+margin.rest/rest.sd)||(num(zh)&&zh<=-3-Math.min(.4,margin.hrv/hrv.sd));
  // Diagnostic only. Keep both the score and action independent of this comparison.
  let review=null;
  if(score!==null){
-   const before=Math.round(.5*Math.max(0,sleep-relief)+.35*convert(zh,'hrv')+.15*convert(-zr,'rest'));
+   const before=Math.round(rules.weights.sleep*Math.max(0,sleep-relief)+rules.weights.hrv*convert(zh,'hrv')+rules.weights.rest*convert(-zr,'rest'));
    if((before<70)!==(score<70)){
-     const rules=[
-       ['sleep','수면 부족',v=>v<=target-30],
-       ['rest','안정 심박 상승',v=>(v-rest.mean)/rest.sd>=.75],
-       ['hrv','HRV 하락',v=>(v-hrv.mean)/hrv.sd<=-.75]
+     const tests=[
+       ['sleep','수면 부족',v=>v<=target-rules.cut.sleep],
+       ['rest','안정 심박 상승',v=>(v-rest.mean)/rest.sd>=rules.cut.rest],
+       ['hrv','HRV 하락',v=>(v-hrv.mean)/hrv.sd<=-rules.cut.hrv]
      ];
      const signals=[];
-     for(const [key,label,test] of rules){
+     for(const [key,label,test] of tests){
        if(!test(t[key]))continue;
        const prior=hist.slice(-3).map(d=>d[key]).filter(num);
        const repeats=prior.filter(test).length;
@@ -171,19 +186,21 @@ function calculate({rows:hist,today:t,notes,problems}){
      lite={score:adjusted,grade:gradeOf(adjusted),previousScore:estimate,previousGrade:gradeOf(estimate),adjustment:estimate-adjusted,recent,pairedDays:paired.length,weekDays:week.length,experimental:true}
    }
  }
- return {score,grade:gradeOf(score),missing,target,rest,hrv,zr,zh,shortNight,caution,review,lite}
+ // 학습 입력. 오늘 값과 이전 기록만 쓰며 화면에는 보이지 않는다.
+ const basis=score===null?null:{parts:{sleep,hrv:points(zh,'hrv'),rest:points(-zr,'rest')},change:{sleep:target-t.sleep,rest:zr,hrv:-zh}};
+ return {basis,score,grade:gradeOf(score),missing,target,rest,hrv,zr,zh,shortNight,caution,review,lite}
 }
 // Interpret the screened morning record independently of the displayed score.
 function inferState(checked,calc){
  const {rows,today:t}=checked;
  const {target,zr,zh,shortNight,caution}=calc;
- const rules=[
-  ['sleep',num(target)&&num(t.sleep),x=>x<=target-30||x<=300],
-  ['rest',num(zr),x=>(x-calc.rest.mean)/calc.rest.sd>=.75],
-  ['hrv',num(zh),x=>(x-calc.hrv.mean)/calc.hrv.sd<=-.75]
+ const tests=[
+  ['sleep',num(target)&&num(t.sleep),x=>x<=target-rules.cut.sleep||x<=300],
+  ['rest',num(zr),x=>(x-calc.rest.mean)/calc.rest.sd>=rules.cut.rest],
+  ['hrv',num(zh),x=>(x-calc.hrv.mean)/calc.hrv.sd<=-rules.cut.hrv]
  ];
  const active=[],repeat=[],missing=[],history={};
- for(const [k,valid,test] of rules){
+ for(const [k,valid,test] of tests){
   if(!valid){missing.push(k);continue}
   const prior=rows.slice(-3).map(r=>r[k]).filter(num);
   const count=prior.filter(test).length;
@@ -412,7 +429,7 @@ function evaluate(hist,t,feedback=[],feel={},skip=false,legacy=false,robust=!leg
     state.repeat.includes('sleep')&&state.code!=='mixed'&&
     t.sleep<=360&&(state.code==='combined'||state.code==='sleep'&&score<70)){
    pool.delete('유지');add('수면',['sleep']);route='반복 수면 부족';
-   reasons.push('오늘 수면은 개인 목표보다 '+Math.round(calc.target-t.sleep)+'분 짧아요. 직전 3일 중 '+state.history.sleep.count+'일도 목표보다 30분 이상 짧았어요.')
+   reasons.push('오늘 수면은 개인 목표보다 '+Math.round(calc.target-t.sleep)+'분 짧아요. 직전 3일 중 '+state.history.sleep.count+'일도 목표보다 '+rules.cut.sleep+'분 이상 짧았어요.')
  }
  if(!legacy&&!alert&&!pool.has('기록 확인')){
    if(state.code==='combined'&&!strain){
@@ -563,10 +580,10 @@ const MR1=(()=>{
      action=partial.length?'확인된 항목의 변화만 표시합니다.':'분석할 측정값과 이전 기록을 확인하세요.';
      if(!partial.length)reason='오늘 값과 같은 항목의 과거 기록이 필요합니다.'
    }
-   return {date:asOf,state:r.state,recoveryPattern:r.recoveryPattern,score:r.score,grade:r.grade,main:r.main,extra:r.extra,alert:r.alert,review:r.calc.review,action,reason,question:r.question,why:r.why,
+   return {date:asOf,rules:rules.version,basis:r.calc.basis,state:r.state,recoveryPattern:r.recoveryPattern,score:r.score,grade:r.grade,main:r.main,extra:r.extra,alert:r.alert,review:r.calc.review,action,reason,question:r.question,why:r.why,
     response:r.response,lite:r.calc.lite,signals,partial,excluded,warnings,qualityUnknown:r.unknown.map(k=>labels[k])}
  }
- return {analyze,compile}
+ return {analyze,compile,setRules,initialRules,ruleLimits}
 })();
 
 module.exports=MR1;

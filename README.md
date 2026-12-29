@@ -24,6 +24,7 @@
 | [mr1/mr1.cjs](mr1/mr1.cjs) | 엔진 코드. 수면·안정 심박·HRV를 개인 기준과 비교해 점수와 행동을 정함 |
 | [mr1/MR1_simulation.html](mr1/MR1_simulation.html) | 가상 사용자와 기기로 엔진을 시험하는 화면 |
 | [mr1/geunbody.js](mr1/geunbody.js) | 근바디 목 코칭 규칙 |
+| [mr1/train_mr1.cjs](mr1/train_mr1.cjs) | 데이터로 점수 비중과 판정 기준을 학습하고, 처음 보는 사람에게서 나아질 때만 교체 |
 | [mr1/verify_mr1.cjs](mr1/verify_mr1.cjs) 외 | 회귀·경계·기기 간 비교 시험 |
 | [mr1/gemini-server/Code.gs](mr1/gemini-server/Code.gs) | Gemini 호출 서버 |
 | [index.html](index.html) · [rules.json](rules.json) | 릴피 화면 · Gemini 말투와 질문 범위 |
@@ -36,6 +37,7 @@
 | 웨어러블 분석과 컨디션 코칭 | 구현, 가상 기록으로 시험 중 |
 | 목·어깨·손목·발목 음성 코칭 | 구현 |
 | 몸 지도에서 부위 고르기 | 초기 버전. 허리·등·골반·무릎은 선택만 되고 동작은 준비 중 |
+| 데이터로 규칙 학습 | 구현, 가상 데이터로만 시험. 현재 규칙은 사람이 정한 처음 값 |
 | 실제 기기 연결 | 예정 |
 | 러닝 훈련 설계, 자세·영양 분석 | 예정 |
 
