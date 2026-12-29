@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29.1",
+  "version": "2026-12-29.2",
   "model": "gemini-3.5-flash-lite",
   "maxOutputTokens": 200,
   "maxQuestion": 180,
