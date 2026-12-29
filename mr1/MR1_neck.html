@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>MR-1 · 근바디 목 코칭</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c211f;background:#f4f5f2;font:16px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all}main,header,footer{max-width:760px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header b,.tag{font:bold 15px Arial;letter-spacing:1px}header b{border-left:7px solid #ff540c;padding-left:10px}a{color:#38433f;text-underline-offset:4px}h1{font-size:clamp(30px,6vw,46px);letter-spacing:-2px;margin:0;line-height:1.25}h2{font-size:22px;margin:0 0 12px}p{margin:10px 0}section{background:white;border:1px solid #dedfd9;border-radius:22px;padding:clamp(16px,4vw,30px);margin-top:20px}small,footer,.muted{font-size:14px;color:#515c58}button,textarea,select{font:inherit;border-radius:13px;padding:12px;border:1px solid #c7cdc8;background:white;color:inherit}button{cursor:pointer;font-weight:700;min-height:46px}button:hover{border-color:#e54700}button:disabled{opacity:.5;cursor:default}.dark{background:#202522;color:white;border:0}.orange{background:#ff5b18;color:#151611;border:none}.danger{color:#a11d13;border:2px solid #b72216}textarea{width:100%;resize:vertical;margin:10px 0}.row>*{flex:auto}fieldset{border:0;border-bottom:1px solid #eee;padding:12px 0;margin:12px 0;min-width:0}legend{font-weight:bold}fieldset label{display:inline-block;background:#f1f3f0;border-radius:12px;padding:9px;margin:3px;cursor:pointer}label:has(:checked){background:#ffe4d5}input{accent-color:#c94208}.warn{padding:12px;background:#fff3e9;color:#8b3208;border-radius:12px}.tag{color:#b03b00}#live{text-align:center}#clock{display:grid;place-items:center;width:190px;height:190px;border:10px solid #ff580d;border-radius:50%;margin:22px auto;font:88px Impact,Arial;font-variant-numeric:tabular-nums}progress{accent-color:#e54c00;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}summary{cursor:pointer}footer{padding-bottom:60px}button:focus-visible,textarea:focus-visible{outline:3px solid #2374d9}[hidden]{display:none!important}
+</style>
+<header><b>MR-1 / BODY</b><a href="MR1_simulation.html">컨디션 시뮬레이터 ↗</a></header>
+<main>
+<div id="intro"><span class="tag">01 &nbsp; NECK CARE</span><h1>목이 뻐근한가요?</h1>
+<p>가벼운 목 뻐근함을 위한 성인용 코칭 시연입니다. 진단이나 치료를 제공하지 않습니다.</p>
+<small>로컬 규칙 기반 · LLM 미연결 · 입력 내용은 저장하거나 전송하지 않습니다.</small></div>
+<section id="ask">
+<label for="question"><b>어떤 도움이 필요하세요?</b></label>
+<textarea id="question" rows="2" maxlength="350">목이 뻐근한데 어떤 스트레칭을 해야 해?</textarea>
+<div class="row"><button id="go" class="dark">상담 시작</button><button id="sample">고개 돌리기 예시</button></div>
+</section>
+<section hidden id="panel" tabindex="-1"><span class="tag">MR-1</span><h2 id="heading"></h2><p id="message"></p>
+<form id="screen" hidden></form>
+<div id="ready" hidden>
+<div class="row"><button id="tilt">목 옆 기울이기</button><button id="turn">고개 좌우 돌리기</button></div>
+<p id="why"></p><p class="warn" id="caution"></p>
+<p>한쪽씩 천천히 움직이고 2초 유지한 뒤 정면으로 돌아옵니다. 속도가 맞지 않으면 멈추세요. 총 53초입니다.</p>
+<label><input id="sound" type="checkbox" checked> 한국어 음성 코칭</label>
+<button id="preview">음성 확인</button><p class="muted" id="audioStatus"></p>
+<div class="row"><button id="start" class="orange">직접 시작하기</button></div></div>
+<div id="tools" hidden><details><summary>LLM 연결용 도구 응답 보기</summary><pre id="json"></pre></details></div>
+<button id="reset" style="margin-top:18px">처음부터 다시</button></section>
+<section hidden id="live" tabindex="-1">
+<div class="tag" id="stage"></div><h2 id="cue"></h2><div id="clock"></div>
+<progress id="progress" max="53"></progress><p id="soundState" class="muted"></p>
+<div class="row"><button id="pause" class="dark">일시 정지</button><button id="end" class="danger">즉시 중단</button></div>
+<p id="safe" class="warn"></p><small>화면을 벗어나면 일시 정지합니다. 다시 시작할 때는 정면에서 준비합니다.</small>
+</section>
+</main>
+<footer>동작·주의사항 참고 &nbsp; <a id="ref" target="_blank" rel="noreferrer">NHS 목 운동</a> · <a id="red" target="_blank" rel="noreferrer">NHS 진료 안내</a><p>문진은 모든 위험을 알아내지 못합니다. 증상이 심하거나 불확실하면 운동을 보류하고 의료진에게 확인하세요.</p></footer>
+<script src="geunbody.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),show=(id,v)=>el(id).hidden=!v,txt=(id,t)=>el(id).textContent=t,on=(id,f)=>el(id).onclick=f;
+const G=Geunbody,synth=window.speechSynthesis;
+let session={},voice,serial=0,run=null,interval;
+el('ref').href=G.sources.exercise;el('red').href=G.sources.screen;
+txt('safe',G.stop);txt('caution',G.stop);
+function audioNote(t){txt('audioStatus',t);txt('soundState',t)}
+function voices(){
+ voice=synth?.getVoices().find(v=>/^ko([_-]|$)/i.test(v.lang)&&v.localService);
+ audioNote(voice?'기기 음성 · '+voice.name:'기기 내 한국어 음성이 없습니다. 화면 안내로 진행합니다.');
+}
+if(synth)synth.addEventListener('voiceschanged',voices);
+voices();
+function silence(){serial++;synth?.cancel()}
+function say(t){
+ silence();if(!el('sound').checked||!voice)return;
+ const id=serial;
+ try{const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang='ko-KR';u.rate=1.05;
+ u.onerror=()=>{if(serial===id)audioNote('음성이 재생되지 않았습니다. 화면 안내를 확인하세요.')};synth.speak(u)}
+ catch{audioNote('음성 재생 불가 · 화면 안내만 사용합니다.')}
+}
+on('preview',()=>{voices();el('sound').checked=true;say('목 코칭을 시작할 준비가 됐어요.')});
+el('sound').onchange=()=>{silence();if(el('sound').checked)voices();else audioNote('화면 안내만 사용합니다.')};
+function card(heading,message){
+ show('intro',false);show('ask',false);show('panel',true);show('live',false);
+ for(const id of ['ready','screen','tools'])show(id,false);
+ txt('heading',heading);txt('message',message);el('panel').focus();window.scrollTo(0,0)
+}
+function render(){
+ const r=G.assess(session);
+ card(({ready:r.name,screen:'먼저 상태를 확인할게요',urgent:'긴급 확인이 필요합니다',outside:'지원 범위 확인',hold:'운동 보류'})[r.status],r.message);
+ show('tools',true);txt('json',JSON.stringify(G.query(session,{topic:'guide'}),null,2));
+ if(r.status==='screen'){
+  const form=el('screen');txt('message','다섯 항목을 직접 선택하세요. 주의할 증상이 있으면 운동을 보류합니다.');show('screen',true);form.replaceChildren();
+  for(const [name,label] of G.checks){
+   const box=document.createElement('fieldset');const l=document.createElement('legend');l.textContent=label;box.append(l);
+   for(const [value,text] of [['yes','예'],['no','아니요'],['unsure','잘 모르겠어요']]){
+    const w=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=name;i.value=value;i.required=true;
+    i.onchange=()=>{session.answers[name]=value;if(G.assess(session).status!=='screen')render();else txt('json',JSON.stringify(G.query(session,{topic:'guide'}),null,2))};
+    w.append(i,text);box.append(w)
+   }form.append(box)
+  }
+  form.onsubmit=e=>e.preventDefault();
+ }else if(r.status==='ready'){
+  show('ready',true);txt('why',G.query(session,{topic:'why'}).message);
+  for(const id of ['turn','tilt'])el(id).disabled=r.id===id;
+ }
+}
+on('go',()=>{session={question:el('question').value,answers:{}};render()});
+on('sample',()=>{el('question').value='목이 뻐근해. 고개를 좌우로 돌리는 방법은?';el('go').click()});
+for(const id of ['turn','tilt'])on(id,()=>{session.choice=id;render()});
+function clear(){clearInterval(interval);silence();run=null}
+on('reset',()=>{clear();session={};el('screen').replaceChildren();txt('json','');el('question').value='';show('panel',false);show('ask',true);show('intro',true);el('question').focus()});
+function finish(done){
+ clear();card(done?'코칭을 마쳤습니다':'코칭을 중단했습니다',done?'새로운 통증이나 악화가 있다면 반복하지 말고 의료진에게 확인하세요.':'편한 자세로 돌아오세요. 불편하면 다시 시작하지 마세요. '+G.urgent.replace('운동을 시작하지 마세요. 지금 바로 의료진의 긴급 평가를 받으세요. ',''));
+ say(done?'마쳤습니다. 편하게 쉬세요.':'멈추고 편하게 쉬세요.')
+}
+function next(){
+ const step=run.list[++run.i];if(!step){finish(true);return}
+ run.last=step.seconds;run.deadline=performance.now()+step.seconds*1000;
+ txt('stage',step.title||'준비');txt('cue',step.label);txt('clock',step.seconds);say(step.voice)
+}
+function tick(){
+ if(!run||run.paused)return;
+ const now=performance.now(),step=run.list[run.i],left=(run.deadline-now)/1000;
+ if(now-run.tick>1500){pause();return}run.tick=now;
+ if(left<=0){run.elapsed+=step.seconds;next();return}
+ el('progress').value=run.elapsed+step.seconds-left;
+ const n=Math.ceil(left);
+ if(n!==run.last){run.last=n;txt('clock',n);if(step.count&&n===1)say('하나')}
+}
+function pause(){
+ if(!run||run.paused)return;
+ run.paused=true;silence();txt('cue','편한 자세로 돌아오세요');txt('clock','Ⅱ');txt('pause','정면에서 재개');say('멈추고 정면으로 돌아오세요.')
+}
+on('start',()=>{
+ if(run||el('ready').hidden)return;
+ const list=G.sequence(session);if(!list.length)return;
+ show('panel',false);show('live',true);el('live').focus();window.scrollTo(0,0);
+ txt('pause','일시 정지');el('progress').value=0;
+ run={list,i:-1,elapsed:0,tick:performance.now()};next();interval=setInterval(tick,80)
+});
+on('pause',()=>{
+ if(!run)return;
+ if(!run.paused){pause();return}
+ let i=run.i;if(run.list[i].count)i--;else if(i&&i%3===0)i++;
+ run.elapsed=run.list.slice(0,i).reduce((a,s)=>a+s.seconds,0);
+ run.i=i-1;run.paused=false;run.tick=performance.now();txt('pause','일시 정지');next()
+});
+on('end',()=>finish(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();silence()}});
+window.addEventListener('pagehide',()=>{pause();silence()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&run)finish(false)});
+</script></html>
