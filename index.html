@@ -93,7 +93,7 @@ nav #auto[aria-pressed=true]{color:white;background:#4534b7;border-color:#3e32a7
 #auto[aria-pressed=true]:after{right:13px;background:#4534b7}
 @media(max-width:480px){header{padding:0 9px}.brand{font-size:21px;gap:4px}.brand svg{width:22px}nav .icon{width:34px}nav .plain{font-size:12px;padding:6px}nav #auto{padding-left:9px;padding-right:47px;font-size:12px}}
 @media(max-width:365px){.brand{font-size:0;gap:0}.brand svg{width:27px}nav .icon{width:32px}}
-</style>
+#calm,#natural{flex:1}#calm[aria-pressed=true],#natural[aria-pressed=true]{color:white;background:#33241f}#speechHint,#sampleNote{color:#813126}</style>
 <body>
 <header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#FF520A" d="M3 23Q3 15 10 11Q7 2 12 2Q16 2 17 9H21Q24 2 28 5Q31 7 27 12Q34 17 33 25Q32 32 18 32Q3 32 3 23"/></svg>rilpy</div>
 <nav><button type="button" id="auto" class="autoBtn" aria-pressed="false">Gemini 꺼짐</button><button id="home" class="plain" title="대화를 지우고 새로 시작">새 대화</button><button class="icon" id="sound" aria-label="목소리 설정"></button><button class="icon" id="more" aria-label="더 보기" aria-expanded="false">•••</button></nav><div id="tools" hidden><button class="pill" id="feedback">피드백</button><button id="erase5">기록 삭제</button><button id="info" class="smalllink">이용 안내와 출처 ↗</button></div></header>
@@ -109,8 +109,8 @@ nav #auto[aria-pressed=true]{color:white;background:#4534b7;border-color:#3e32a7
 </g></svg></button>
 <h1 id="intro">오늘은 어디가 뻐근해요?</h1><div class="bubble" id="hint"><p>이런 걸 물어볼 수 있어요!</p><button type="button" id="slide">목이 뻐근해. 같이 풀어 줄래?</button></div></div>
 <section id="chat" aria-label="릴피와 대화"><div id="messages" class="messages" aria-live="polite"></div><div class="actions" id="actions"></div></section>
-<section id="coach" hidden class="center"><small id="step"></small><img id="demoPic" hidden alt=""><h2 id="cue"></h2><div class="timer" id="timer"></div><progress id="bar"></progress><div id="demoNav" hidden><button id="demoPrev">이전</button><button id="demoNext">다음</button></div><p class="warn">불편하거나 어지러우면 바로 멈춰요.</p><div class="row"><button class="wide dark" id="pause">일시 정지</button><button class="wide danger" id="pain5">불편해요 · 중단</button><button class="wide danger" id="stop">그만하기</button></div></section>
-<div class="bottom"><form id="form"><input id="q" aria-label="릴피에게 질문" maxlength="240" placeholder="릴피에게 말해 주세요" autocomplete="off"><button type="button" class="icon" id="mic" aria-label="음성 입력"></button><button class="icon" aria-label="보내기" id="send"></button></form><p id="notice" role="status"></p>
+<section id="coach" hidden class="center"><small id="step"></small><img id="demoPic" hidden alt=""><h2 id="cue"></h2><small id="speechHint" role="status"></small><div class="timer" id="timer"></div><progress id="bar"></progress><div id="demoNav" hidden><button id="demoPrev">이전</button><button id="demoNext">다음</button></div><p class="warn">불편하거나 어지러우면 바로 멈춰요.</p><div class="row"><button class="wide dark" id="pause">일시 정지</button><button class="wide danger" id="pain5">불편해요 · 중단</button><button class="wide danger" id="stop">그만하기</button></div></section>
+<div class="bottom"><form id="form"><input id="q" aria-label="릴피에게 질문" maxlength="240" placeholder="릴피에게 말해 주세요" autocomplete="off"><button type="button" class="icon" id="mic" aria-label="음성 입력"></button><button class="icon" aria-label="보내기" id="send"></button></form><p id="notice" role="status"></p><p id="voiceAlert" class="note" role="status"></p>
 <div class="autoRow"><p id="status" class="note" role="status">필요한 질문만 Google 무료 Gemini로 보내요. 이름·건강 정보는 넣지 마세요.</p></div><p id="sync" role="status"></p></div></main>
 <footer><b>MR-1</b> · 국내 성인용 시연 </footer>
 <dialog id="modal"><div class="row split"><h2 id="title"></h2><button id="close" class="icon" aria-label="닫기">✕</button></div><div id="body"></div></dialog>
@@ -136,24 +136,115 @@ const checks=['최근 다쳤거나 심한 통증·붓기·열감, 팔이나 다�
 let muted=false,run=null,clock,seq=0,record,activeZone=null,stage=-1,audio=new Audio();
 const note=t=>txt('status',t);
 function dialog(title,content){txt('title',title);$('body').innerHTML=content;if(!$('modal').open)$('modal').showModal()}
-click('close',()=>$('modal').close());$('modal').onclose=()=>$('body').replaceChildren();
+click('close',()=>{cancelVoice();$('modal').close()});$('modal').onclose=()=>$('body').replaceChildren();
 function cancelVoice(){seq++;audio.pause();audio.removeAttribute('src');window.speechSynthesis?.cancel();$('pet').classList.remove('talk')}
-function speak(name,msg,url){
- cancelVoice();if(muted)return;
- const token=seq,done=()=>{if(seq===token)$('pet').classList.remove('talk')};
- $('pet').classList.add('talk');
- const fallback=()=>{if(token!==seq)return;
- const syn=window.speechSynthesis,v=syn?.getVoices().find(v=>v.localService&&v.lang.startsWith('ko'));
- if(!v&&(!syn||!run?.demo)){done();if(name)note('음성 재생을 사용할 수 없어 화면으로 안내해요.');return}
- const u=new SpeechSynthesisUtterance(msg||cues[name]);if(v)u.voice=v;u.lang='ko-KR';u.pitch=1.12;u.onend=u.onerror=done;syn.speak(u)};
- if(!url&&!name)return fallback();
- audio.src=url||'voice/'+name+'.mp3';audio.onended=done;audio.play().catch(fallback)
+const voiceLines={
+ '0:2':'숨을 내쉬며 어깨를 내려요. 고개는 편한 만큼만 옆으로.',
+ '2:1':'왼손은 오른쪽 허벅지에. 몸은 왼쪽으로 기울여요.',
+ '2:3':'오른손은 왼쪽 무릎에. 오른쪽 등을 뒤로 둥글게 말아요.',
+ '3:0':'무릎을 꿇고 팔꿈치는 어깨 아래에. 등은 둥글게.',
+ '3:2':'팔꿈치를 뒤로 보내며 머리와 가슴도 같이 돌려요.',
+ '4:0':'무릎을 꿇고 앉아요. 손바닥을 맞대고 앞으로 뻗어요.',
+ '4:2':'오른팔을 뒤로 보내며 몸을 돌려요. 시선은 손끝에.',
+ '6:2':'허리는 그대로. 머리부터 어깨, 등 순서로 들어요.',
+ '7:1':'오른팔은 비스듬히 위로. 왼손으로 가슴 앞을 쓸어 올려요.',
+ '8:1':'오른팔은 왼쪽 아래로. 왼손으로 가슴 앞을 쓸어내려요.',
+ '9:2':'엄지를 세우고 겨드랑이를 바닥 쪽으로 낮춰요.',
+ '16:0':'바닥에 앉아 발바닥을 맞대요. 손은 무릎 쪽에.',
+ '17:0':'엎드려 한쪽 무릎을 굽혀요. 발바닥은 천장 쪽으로.',
+ '19:0':'서서 한 다리는 뒤로 길게. 두 손은 앞 무릎 위에.',
+ '19:3':'종아리가 늘어나면 돌아와요. 반대쪽도 해 볼게요.',
+ '20:1':'두 손을 앞으로 밀었다가 당겨요. 이제 깍지를 풀고 한 팔은 위로, 다른 팔은 아래로.',
+ '26:2':'일어나며 한 발을 앞으로 들고 반대 손을 발끝 쪽으로.',
+ '29:1':'오른발을 옆으로 한 걸음. 왼발도 따라가요.'
+}
+let voiceMode='natural',lastLine='',lastTime=-10000,paceEstimate=5.1
+try{voiceMode=localStorage.getItem('rilpy.speech')==='calm'?'calm':'natural'}catch{}
+function coachLine(m,slot,remaining){
+ const i=library.indexOf(m),p=voiceLines[i+':'+(slot+1)]||(slot<0?m.start:m.steps[slot])
+ if(slot<0&&m.idx===0)return '허리를 편하게 세우고, 앞을 봐 주세요.'
+ if(m.idx===0&&slot===0)return '턱을 살짝만 뒤로 당겨 볼게요.'
+ if(m.idx===0&&slot===1)return '정수리가 위로 길어진다고 느껴 보세요.'
+ if(m.idx===0&&slot===2)return '천천히 제자리로 돌아와요.'
+ if(remaining<=5&&p.replace(/\s/g,'').length<12)return '오 초 남았어요. '+p
+ return p
+}
+function voiceDemo(line,budget=6,force=false){
+ const now=performance.now()
+ if(!force&&line===lastLine&&now-lastTime<3800)return
+ lastLine=line;lastTime=now
+ speak(null,line,null,budget)
+}
+function hearSample(mode){
+ voiceMode=mode;try{localStorage.setItem('rilpy.speech',mode)}catch{}
+ muted=false;$('voiceOn').checked=true;soundIcon()
+ for(const id of ['calm','natural'])$(id).ariaPressed=String(id===mode)
+ voiceDemo('등을 편하게 세우고, 앞을 봐 주세요. 턱은 살짝만 뒤로 당겨 볼게요.',9,true)
+}
+let rilpyVoice=null
+function findVoice(){
+ const voices=window.speechSynthesis?.getVoices?.()||[]
+ const ko=voices.filter(v=>/^ko/i.test(v.lang)&&v.localService)
+ if(!rilpyVoice)rilpyVoice=ko.find(v=>/natural|premium|enhanced|고급/i.test(v.name))||ko[0]
+ return rilpyVoice
+}
+findVoice()
+window.speechSynthesis?.addEventListener?.('voiceschanged',findVoice)
+function speak(name,msg,url,budget){
+ cancelVoice();if(muted)return
+ const token=seq,synth=window.speechSynthesis
+ const done=()=>{if(token===seq)$('pet').classList.remove('talk')}
+ const unavailable=()=>{
+  if(token!==seq)return
+  done()
+  const target=run?.demo?'speechHint':$('modal').open?'sampleNote':'voiceAlert'
+  const n=$(target);if(n)n.textContent='한국어 기기 음성을 확인해 주세요.'
+ }
+ const backup=()=>{
+  if(token!==seq)return
+  if(!name||!cues[name])return unavailable()
+  audio.src='voice/'+name+'.mp3';audio.onended=done;audio.play().catch(unavailable)
+ }
+ const text=msg||cues[name]
+ if(!text)return
+ $('pet').classList.add('talk')
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined')return backup()
+ const read=()=>{
+  if(token!==seq)return
+  const voice=findVoice()
+  if(!voice)return backup()
+  txt('voiceAlert','')
+  const line=text.replace(/https?:\/\/\S+/g,'링크').replace(/[*#_~\x60]/g,'').replace(/1km당/g,'일 킬로미터당').replace(/(\d+)km/gi,'$1 킬로미터').replace(/HRV/g,'심박 변이도').replace(/(\d+)분 00초/g,'$1분').replace(/5초 남았/g,'오 초 남았').replace(/\s+/g,' ').trim()
+  const chunks=budget?[line]:line.split(/(?<=[.!?。！？])\s+/).filter(Boolean)
+  function part(i){
+   if(token!==seq)return
+   if(i===chunks.length)return done()
+   const u=new SpeechSynthesisUtterance(chunks[i])
+   u.voice=voice;u.lang='ko-KR';u.pitch=voiceMode==='calm'?.97:1.02
+   const size=chunks[i].replace(/\s/g,'').length
+   u.rate=Math.min(1.12,Math.max(voiceMode==='calm'?.88:.98,budget?size/(paceEstimate*Math.max(1,budget-.25)):0))
+   let started
+   const asked=performance.now()
+   u.onstart=()=>{started=performance.now();if(token===seq&&budget){const n=$(run?.demo?'speechHint':'sampleNote');if(n)n.textContent=''}}
+   u.onend=()=>{if(token!==seq)return
+    if(started==null&&performance.now()-asked<150&&size>1)return i?unavailable():backup()
+    if(started!=null&&budget){const sec=(performance.now()-started)/1000
+     if(sec>1&&sec<15)paceEstimate=.8*paceEstimate+.2*Math.max(3,Math.min(8,size/sec/u.rate))}
+    if(i+1===chunks.length)return done()
+    setTimeout(()=>part(i+1),voiceMode==='calm'?240:130)}
+   u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))unavailable()}
+   try{synth.speak(u)}catch{unavailable()}
+  }
+  part(0)
+ }
+ if(findVoice())read();else setTimeout(read,380)
 }
 function soundIcon(){$('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z'+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14'))}
 soundIcon();
-click('sound',()=>{if(run){muted=!muted;cancelVoice();soundIcon();return}
- dialog('릴피 목소리','<p>인사와 운동 코칭은 Supertonic 3로 만든 한국어 합성 음성이에요. 타이머는 소리를 꺼도 계속 움직여요.</p><label><input type="checkbox" id="voiceOn"> 소리 켜기</label><button class="wide dark space" id="listen">릴피 목소리 듣기</button>');
+click('sound',()=>{if(run){muted=!muted;cancelVoice();soundIcon();if(!muted&&run.demo&&!run.paused){lastLine='';run.key='';renderDemo()}return}
+ dialog('릴피 목소리','<label><input type="checkbox" id="voiceOn"> 소리 켜기</label><p class="space">릴피와 Gemini 답변에 함께 적용돼요.</p><div class="row space"><button id="natural">자연스럽게</button><button id="calm">차분하게</button></div><small id="sampleNote" role="status"></small><p class="note space">기기의 한국어 음성을 사용해요. 지원하지 않으면 기본 코칭만 녹음으로 들을 수 있어요.</p><button class="space" id="listen">인사 들어보기</button>');
  $('voiceOn').checked=!muted;$('voiceOn').onchange=e=>{muted=!e.target.checked;soundIcon();cancelVoice()};
+ for(const id of ['calm','natural']){$(id).ariaPressed=String(id===voiceMode);click(id,()=>hearSample(id))}
  click('listen',()=>{muted=false;$('voiceOn').checked=true;soundIcon();speak('hi')})});
 function addButton(parent,text,fn,cls=''){let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;$(parent).append(b);if(parent==='actions')$('messages').scrollTop=$('messages').scrollHeight;return b}
 let slide=0,slideHold=false;
@@ -175,7 +266,7 @@ function bubble(t,me=false){
  const p=document.createElement('div');p.className='line'+(me?' me':'');p.textContent=t;
  $('messages').append(p);$('messages').scrollTop=$('messages').scrollHeight;return p
 }
-function reply(t,n){bubble(t);if(n)speak(n)}
+function reply(t,n){bubble(t);if(n)return speak(n);const ticket=seq;setTimeout(()=>{if(ticket===seq&&!run)speak(null,t)},65)}
 // 몸 지도 · 초기 버전. 좌우는 본인 기준이다. 점선 부위는 동작이 아직 없어 준비 중이라고 답한다.
 let mapBox=null;
 function closeMap(){mapBox?.remove?.();mapBox=null}
@@ -373,7 +464,7 @@ function gate(list,n,checked){
 function playDemo(list){
  if(run||mem.lock)return
  activeZone=null;stage=-1;cancel();view('coach');clearActions()
- run={demo:list,at:0,paused:false,total:list.length*25,elapsed:0,tick:performance.now(),key:''}
+ lastLine='';txt('speechHint','');run={demo:list,at:0,paused:false,total:list.length*25,elapsed:0,tick:performance.now(),key:''}
  $('bar').max=run.total;txt('pause','일시 정지');show('demoNav',list.length>1);show('demoPic',true)
  renderDemo();clock=setInterval(tick,80)
 }
@@ -383,11 +474,12 @@ function renderDemo(){
  const cue=prep?m.start:m.steps[slot]
  txt('step',(r.at+1)+'/'+r.demo.length+' · '+m.title+(prep?' · 준비':''));txt('timer',seconds);txt('cue',cue)
  $('bar').value=25*r.at+t;$('demoPrev').disabled=r.at===0;$('demoNext').disabled=r.at===r.demo.length-1
- const key=r.at+':'+slot+':'+(!prep&&seconds<=5)
+ const key=r.at+':'+slot
  if(r.key!==key){
   r.key=key;const img=$('demoPic');img.hidden=!m.path
   if(m.path){img.alt=m.caption;img.src=m.path}
-  speak(null,(!prep&&seconds===5?'5초 남았어요. ':'')+cue)
+  const length=prep?5:m.steps.length===3?(slot===0?10:5):20/m.steps.length
+  voiceDemo(coachLine(m,slot,seconds),length)
  }
 }
 function skipDemo(n){
@@ -405,9 +497,9 @@ function demoTick(){
  renderDemo()
 }
 function demoEnd(ok){
- const m=run.demo[run.at];clearInterval(clock);run=null;cancelVoice();view('chat');show('demoPic',false);show('demoNav',false);clearActions()
+ const m=run.demo[run.at];clearInterval(clock);run=null;cancelVoice();view('chat');show('demoPic',false);show('demoNav',false);txt('speechHint','');clearActions()
  if(!ok){reply(cues.stop);return}
- hist.demoCount=(hist.demoCount||0)+1;persist5();reply('잘했어요. 동작은 어땠나요?','finish')
+ hist.demoCount=(hist.demoCount||0)+1;persist5();reply('동작이 끝났어요. 해 보니 어땠나요?');voiceDemo('여기까지예요. 해 보니 어땠나요?',6,true)
  act('편했어요',()=>{hist.liked=m.title;persist5();reply('기록했어요.')})
  act('그대로예요',()=>reply('여기서 마칠게요.'))
  act('불편했어요',()=>{hist.avoidPose=m.title;persist5();halt()})
@@ -422,7 +514,7 @@ function visualRoute(s){
  return false
 }
 
-function home(){show("demoPic",false);show("demoNav",false);document.body.classList.add('welcome');$('tools').hidden=true;mem={};rounds3=2;cancelAI();priorAI="";cancel();clearInterval(clock);run=null;stage=-1;activeZone=null;clearActions();mapBox=null;$('messages').replaceChildren();$('q').value='';view('chat');act('몸 지도에서 고르기',openMap,'dark');act('사진 스트레칭',()=>{document.body.classList.remove('welcome');menuMoves()});act('오늘 컨디션',()=>send('오늘 내 컨디션 어때?'));act('1분 스트레칭',()=>{document.body.classList.remove('welcome');mem.limit=60;mem.short=true;reply('어디를 풀어 볼까요?');names5.forEach((n,i)=>act(n,()=>{bubble(n,true);ask5(i)}))});note(autoNote())}
+function home(){txt('voiceAlert','');show("demoPic",false);show("demoNav",false);document.body.classList.add('welcome');$('tools').hidden=true;mem={};rounds3=2;cancelAI();priorAI="";cancel();clearInterval(clock);run=null;stage=-1;activeZone=null;clearActions();mapBox=null;$('messages').replaceChildren();$('q').value='';view('chat');act('몸 지도에서 고르기',openMap,'dark');act('사진 스트레칭',()=>{document.body.classList.remove('welcome');menuMoves()});act('오늘 컨디션',()=>send('오늘 내 컨디션 어때?'));act('1분 스트레칭',()=>{document.body.classList.remove('welcome');mem.limit=60;mem.short=true;reply('어디를 풀어 볼까요?');names5.forEach((n,i)=>act(n,()=>{bubble(n,true);ask5(i)}))});note(autoNote())}
 click('home',home);
 click('more',()=>{$('tools').hidden=!$('tools').hidden;$('more').ariaExpanded=String(!$('tools').hidden)})
 document.addEventListener('click',e=>{if(!e.target.closest?.('#more')){$('tools').hidden=true;$('more').ariaExpanded='false'}})
@@ -667,7 +759,7 @@ function tick(){
 function pause(){
  if(!run||run.paused)return;run.paused=true;txt('pause','동작 재개');txt('timer','Ⅱ');txt('cue',cues.pause);speak('pause')
 }
-click('pause',()=>{if(!run)return;if(!run.paused)return pause();if(run.demo){run.paused=false;run.key='';run.tick=performance.now();txt('pause','일시 정지');renderDemo();return}
+click('pause',()=>{if(!run)return;if(!run.paused)return pause();if(run.demo){lastLine='';run.paused=false;run.key='';run.tick=performance.now();txt('pause','일시 정지');renderDemo();return}
  const size=run.z[4].length,chunk=run.z[0]==='neck'||run.z[0]==='ankle'?3:size;
  const i=run.i?1+Math.floor((run.i-1)/chunk)*chunk:0;
  run.progress=duration(run.steps.slice(0,i));run.i=i-1;run.paused=false;txt('pause','일시 정지');next()
@@ -825,7 +917,7 @@ function showAuto(){txt('notice',autoAI?'일반 질문은 Gemini로 전송돼요
 }
 click('auto',()=>{
  if(!autoAI&&!confirm('일반 질문과 직전 AI 답변을 Google Gemini로 전송할까요? 개인·건강 정보는 입력하지 마세요.'))return;autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
- if(!autoAI){const busyAI=!!controller;cancelAI();priorAI='';if(busyAI){clearActions();waitDone()}}
+ if(!autoAI){cancelVoice();const busyAI=!!controller;cancelAI();priorAI='';if(busyAI){clearActions();waitDone()}}
  showAuto();note(autoNote())
 });
 showAuto();
@@ -936,7 +1028,7 @@ if(visualRoute(clean)||flow5(clean))return;
  const k=decide(clean);
  if(k==='pace'){
  const answer=pace(clean);
- if(answer){reply(answer);speak(null,answer)}
+ if(answer){reply(answer);speak(null,answer.split('나누면 ').pop().split(' 목표')[0])}
  else{reply(cues.pace,'pace');act('10km · 50분 예시',()=>send('10km 50분 평균 페이스'))}return
  }
  if(k==='form')return defer(k,'지금은 자세를 분석할 영상이나 동작 센서가 없어서 주법을 판단하기 어려워요.','unsupported');
