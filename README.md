@@ -10,7 +10,7 @@
 사용자 질문
    ├─ 위험하거나 아픈 표현    → 가장 먼저 멈추고 119·109·진료 안내 (AI로 보내지 않음)
    ├─ 병·약에 대한 질문       → 답하지 않고 의사·약사에게 안내 (AI로 보내지 않음)
-   ├─ 컨디션·수면·심박·HRV    → MR-1 엔진 결과
+   ├─ 컨디션·수면·심박·달리기  → MR-1 엔진 결과를 쉬운 말로 설명
    ├─ 스트레칭·페이스 계산    → 기기 안의 규칙
    └─ 습관·일상 대화          → 필요할 때만 Gemini
 ```
@@ -23,14 +23,16 @@
 |---|---|
 | [mr1/ALGORITHM.md](mr1/ALGORITHM.md) | 점수 산식, 기준선, 상태 분류, 추천 순위와 각 계산의 이유 |
 | [mr1/mr1.cjs](mr1/mr1.cjs) | 엔진 코드. 수면·안정 심박·HRV를 개인 기준과 비교해 점수와 행동을 정함 |
+| [mr1/explain_mr1.cjs](mr1/explain_mr1.cjs) | 엔진 결과를 결론, 이유, 오늘 할 일 순서의 쉬운 말로 바꿈 |
 | [mr1/MR1_simulation.html](mr1/MR1_simulation.html) | 가상 사용자와 기기로 엔진을 시험하는 화면 |
 | [mr1/geunbody.js](mr1/geunbody.js) | 근바디 목 코칭 규칙 |
 | [mr1/train_mr1.cjs](mr1/train_mr1.cjs) | 데이터로 점수 비중과 판정 기준을 학습하고, 처음 보는 사람에게서 나아질 때만 교체 |
 | [mr1/verify_mr1.cjs](mr1/verify_mr1.cjs) 외 | 회귀·경계·기기 간 비교 시험 |
 | [mr1/gemini-server/Code.gs](mr1/gemini-server/Code.gs) | Gemini 호출 서버 |
 | [safety.js](safety.js) | 안전 판단과 보류. 모든 답변과 AI 호출보다 먼저 실행 |
+| [router.js](router.js) | 질문 종류를 정하는 곳. 여기 한 곳에서만 정함 |
 | [index.html](index.html) · [rules.json](rules.json) | 릴피 화면 · Gemini 말투와 질문 범위 |
-| [engine.json](engine.json) | 가상 기록 4일에 엔진을 실행한 결과 |
+| [engine.json](engine.json) | 가상 기록 4일에 엔진을 실행해 만든 설명 문장 |
 
 ## 지금 상태
 

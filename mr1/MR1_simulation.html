@@ -284,9 +284,9 @@ function calculate({rows:hist,today:t,notes,problems}){
  const rest=baseline(hist,'rest',t.weekday),hrv=baseline(hist,'hrv',t.weekday);
  const missing=core.filter(k=>!usable(t,k)||!(k==='sleep'?target:k==='rest'?rest:hrv));
  // Continuous adjustment: no sleep credit at or below five hours or above seven.
- const deficit=Math.max(0,420-t.sleep);
- const relief=5*clamp(Math.min(deficit,120-deficit)/60,0,1);
- const sleep=target&&usable(t,'sleep')?clamp(100-(25*deficit+10*Math.max(0,target-Math.max(420,t.sleep)))/60+relief,0,100):null;
+ const reliefOf=x=>{const d=Math.max(0,420-x);return 5*clamp(Math.min(d,120-d)/60,0,1)},relief=reliefOf(t.sleep);
+ const sleepPoints=x=>clamp(100-(25*Math.max(0,420-x)+10*Math.max(0,target-Math.max(420,x)))/60+reliefOf(x),0,100);
+ const sleep=target&&usable(t,'sleep')?sleepPoints(t.sleep):null;
  const offset=(k,b)=>b&&usable(t,k)?(t[k]-b.mean)/b.sd:null;
  const zr=offset('rest',rest),zh=offset('hrv',hrv);
  // Shrink small variations in the score only. Raw z still drives coaching limits.
@@ -344,7 +344,13 @@ function calculate({rows:hist,today:t,notes,problems}){
    }
  }
  // 학습 입력. 오늘 값과 이전 기록만 쓰며 화면에는 보이지 않는다.
- const basis=score===null?null:{parts:{sleep,hrv:points(zh,'hrv'),rest:points(-zr,'rest')},change:{sleep:target-t.sleep,rest:zr,hrv:-zh}};
+ // effect: 평소와 같은 날에 비해 신호마다 점수를 몇 점 올리거나 내렸는지. 이유를 설명할 때 쓴다.
+ let basis=null;
+ if(score!==null){
+   const parts={sleep,hrv:points(zh,'hrv'),rest:points(-zr,'rest')},normal={sleep:sleepPoints(median(nights)),hrv:points(0,'hrv'),rest:points(0,'rest')};
+   basis={parts,change:{sleep:target-t.sleep,rest:zr,hrv:-zh},usual:Math.round(core.reduce((s,k)=>s+rules.weights[k]*normal[k],0)),
+     effect:Object.fromEntries(core.map(k=>[k,rules.weights[k]*(parts[k]-normal[k])]))}
+ }
  return {basis,score,grade:gradeOf(score),missing,target,rest,hrv,zr,zh,shortNight,caution,review,lite}
 }
 // Interpret the screened morning record independently of the displayed score.
