@@ -946,6 +946,15 @@ function cleanRilpy(s){return s.normalize('NFKC').toLowerCase().replace(/[\s\u20
 function privateRilpy(s){
  return /@|https?:|www\.|(?:\d[^\d가-힣a-z]*){6}|[a-z0-9_-]{20}|010|api.?key|비번|비밀번호|계좌|연락처|주민|회사|기밀|주소|이메일|전화|학교명|실명|내이름|학번|이름은|아이디|access.?token|password|e-?mail|phone|[<>{}\\]/i.test(cleanRilpy(s))
 }
+// 참고 페이지는 두 공식 건강 사이트로 고정한다. rules.json에는 'nhs:' 또는 'med:' 뒤 경로만 적는다.
+const SOURCE_SITES={nhs:['https://www.nhs.uk/','영국 NHS'],med:['https://medlineplus.gov/','미국 MedlinePlus']};
+function sourceRule(x){
+ const [match,title,at]=x,m=/^(nhs|med):([a-z0-9\/.-]{1,150})$/.exec(at);
+ if(!m||m[2].includes('..')||m[2].startsWith('/')||typeof title!=='string'||!/^[가-힣A-Za-z0-9 ·]{1,30}$/.test(title)||typeof match!=='string'||match.length<2||match.length>200||new RegExp(match).test(''))throw Error('source');
+ return {match:new RegExp(match),title:SOURCE_SITES[m[1]][1]+' · '+title,url:SOURCE_SITES[m[1]][0]+m[2]};
+}
+function sourceRilpy(s,r){const v=cleanRilpy(s);return r.sources.find(x=>x.match.test(v))||null}
+function blockedReply(s,r){return privateRilpy(s)||r.outputBlock.test(cleanRilpy(s))}
 function parseRules(raw){
  const r=JSON.parse(raw),limit=(v,max)=>{if(!Number.isInteger(v)||v<1)throw Error('limit');return Math.min(v,max)};
  const pattern=v=>{if(typeof v!=='string'||v.length<2||v.length>4000||new RegExp(v).test(''))throw Error('pattern');return new RegExp(v)};
@@ -953,6 +962,7 @@ function parseRules(raw){
  return {version:r.version,
   restricted:pattern(r.restricted),ruleOnly:pattern(r.ruleOnly),followUp:pattern(r.followUp),topics:pattern(r.topics),
   maxQuestion:limit(r.maxQuestion,300),maxReply:limit(r.maxReply,500),
+  outputBlock:pattern(r.outputBlock||r.restricted),sources:(r.sources||[]).map(sourceRule),
   model:r.model,systemInstruction:r.systemInstruction,maxOutputTokens:r.maxOutputTokens,perMinute:r.perMinute,perDay:r.perDay};
 }
 function restrictedRilpy(s,r){return privateRilpy(s)||r.restricted.test(cleanRilpy(s))}
@@ -1026,6 +1036,11 @@ function moveButtons(question,answer){
  if(!named.length&&area)act(areaNames[area]+' 동작 보기',()=>menuMoves(area))
  else if(!named.length&&/운동|스트레칭|동작/.test(question))act('사진 스트레칭 보기',()=>menuMoves())
 }
+// 서버가 실제로 읽은 공식 페이지만, 규칙에 있는 주소일 때 참고 링크로 보여 준다
+function sourceLink(source){
+ const known=source&&rules.sources.find(x=>x.url===source.url);if(!known)return
+ const p=bubble(''),a=document.createElement('a');p.className='line sourceTag';a.href=known.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='참고 · '+known.title+' (영문)';p.append(a)
+}
 async function generateAI(t,prev,day){
  const request=++aiRun;controller=new AbortController();
  const ac=controller,timer=setTimeout(()=>ac.abort(),25000);
@@ -1039,9 +1054,9 @@ async function generateAI(t,prev,day){
  }catch{result={status:'unavailable'}}finally{clearTimeout(timer)}
  if(request!==aiRun)return;
  controller=null;clearActions();waitDone();
- if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!restrictedRilpy(result.text,rules)){
+ if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!blockedReply(result.text,rules)){
   if(tooHard(result.text,day)){originLabel('MR-1 엔진 · 가상 기록 ‘'+day.label+'’');return reply(day.action)}
-  priorAI=result.text;originLabel(usedDay(result.text,day)?'Gemini · AI 답변 · MR-1 가상 기록 참고':'Gemini · AI 답변');bubble(result.text);mem.said=result.text;note('Gemini · AI 답변은 틀릴 수 있어요.');
+  priorAI=result.text;originLabel(usedDay(result.text,day)?'Gemini · AI 답변 · MR-1 가상 기록 참고':'Gemini · AI 답변');bubble(result.text);sourceLink(result.source);mem.said=result.text;note('Gemini · AI 답변은 틀릴 수 있어요.');
   moveButtons(t,result.text);speak('ai',result.text);
  }else{
   const msg=result?.status==='limit'?'무료 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.':result?.status==='blocked'?'이 질문은 안전하게 답하기 어려워요.':'지금은 Gemini 응답을 받을 수 없어요. 기기 기능은 계속 쓸 수 있어요.';
