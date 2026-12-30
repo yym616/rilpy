@@ -186,6 +186,17 @@ let lines={}
 const linesReady=(async()=>{try{const r=await fetch('voice/lines.json',{cache:'no-cache',credentials:'same-origin'});if(r.ok)lines=await r.json()}catch{}})()
 const cleanLine=t=>t.replace(/https?:\/\/\S+/g,'링크').replace(/[*#_~\x60]/g,'').replace(/^\d\/\d\s+/,'').split(/(?<=[.!?])\s+|\n+/).map(x=>x.replace(/\s+/g,' ').replace(/^[ ·]+|[ ·]+$/g,'')).filter(Boolean)
 let urgent=null,nextLine=null
+// Gemini 답변은 목소리 프로그램이 켜진 PC에서만 읽는다. ?voice=pc로 켜고 ?voice=off로 끈다. 그 밖에는 글로만 보여 준다.
+let voiceURL=''
+try{
+ const v=new URLSearchParams(location.search).get('voice')
+ if(v==='pc')localStorage.setItem('rilpy.voice','pc');else if(v==='off')localStorage.removeItem('rilpy.voice')
+ if(localStorage.getItem('rilpy.voice')==='pc')voiceURL='http://127.0.0.1:8766/say'
+}catch{}
+const makeVoice=async text=>{
+ const r=await fetch(voiceURL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({text}),signal:AbortSignal.timeout(15000)})
+ if(!r.ok)throw Error();return [URL.createObjectURL(await r.blob()),0]
+}
 function speak(name,msg,url,budget){
  const safe=name==='hold'||/119|의료진/.test(msg||'')
  if(urgent===seq&&!safe&&!muted){if(!budget)nextLine=[name,msg];return}
@@ -201,16 +212,22 @@ function speak(name,msg,url,budget){
   const total=list.reduce((a,x)=>a+x[1],0),rate=voiceMode==='calm'?.92:1
   const pace=budget&&total?Math.min(1.2,Math.max(rate,total/Math.max(1,budget-.25))):rate
   const part=i=>{if(token!==seq)return;if(i===list.length)return done()
-   audio.src=list[i][0];audio.preservesPitch=true;audio.defaultPlaybackRate=audio.playbackRate=pace
-   audio.onended=()=>{if(token===seq)setTimeout(()=>part(i+1),i+1<list.length?(voiceMode==='calm'?240:130):0)}
+   const go=x=>{if(token!==seq)return
+   audio.src=x[0];audio.preservesPitch=true;audio.defaultPlaybackRate=audio.playbackRate=pace
+   audio.onended=()=>{if(x[0].startsWith('blob:'))URL.revokeObjectURL(x[0]);if(token===seq)setTimeout(()=>part(i+1),i+1<list.length?(voiceMode==='calm'?240:130):0)}
    audio.play().then(()=>{if(token===seq)txt('voiceAlert','')}).catch(fail)}
+   list[i].then?list[i].then(go,()=>{if(token!==seq)return;if(i)return done();urgent=null;speak('screen')}):go(list[i])}
   $('pet').classList.add('talk');part(0)
  }
  if(url||cues[name])return play([[url||'voice/'+name+'.mp3',0]])
  if(name!=='screen'&&!msg)return
  linesReady.then(()=>{
   if(token!==seq)return
-  let list=name==='screen'?[]:cleanLine(msg).map(x=>lines[x]).filter(Boolean)
+  if(name==='ai'&&voiceURL){
+   const made=cleanLine(msg).map(x=>lines[x]?['voice/s/'+lines[x][0]+'.mp3',0]:makeVoice(x));made.forEach(x=>x.catch?.(()=>{}))
+   return play(made)
+  }
+  let list=name==='screen'||name==='ai'?[]:cleanLine(msg).map(x=>lines[x]).filter(Boolean)
   if(!list.length)list=[lines['답은 화면에 적어 뒀어요.']].filter(Boolean)
   if(list.length)play(list.map(x=>['voice/s/'+x[0]+'.mp3',x[1]]));else done()
  })
@@ -218,7 +235,7 @@ function speak(name,msg,url,budget){
 function soundIcon(){$('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z'+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14'))}
 soundIcon();
 click('sound',()=>{if(run){muted=!muted;cancelVoice();soundIcon();if(!muted&&run.demo&&!run.paused){lastLine='';run.key='';renderDemo()}return}
- dialog('릴피 목소리','<label><input type="checkbox" id="voiceOn"> 소리 켜기</label><div class="row space"><button id="natural">자연스럽게</button><button id="calm">차분하게</button></div><small id="sampleNote" role="status"></small><p class="note space">Gemini 답변은 글로 보여 드려요.</p><button class="space" id="listen">인사 들어보기</button>');
+ dialog('릴피 목소리','<label><input type="checkbox" id="voiceOn"> 소리 켜기</label><div class="row space"><button id="natural">자연스럽게</button><button id="calm">차분하게</button></div><small id="sampleNote" role="status"></small><p class="note space">'+(voiceURL?'Gemini 답변은 이 PC에서 목소리로 만들어요.':'Gemini 답변은 글로 보여 드려요.')+'</p><button class="space" id="listen">인사 들어보기</button>');
  $('voiceOn').checked=!muted;$('voiceOn').onchange=e=>{muted=!e.target.checked;soundIcon();cancelVoice()};
  for(const id of ['calm','natural']){$(id).ariaPressed=String(id===voiceMode);click(id,()=>hearSample(id))}
  click('listen',()=>{muted=false;$('voiceOn').checked=true;soundIcon();speak('hi')})});
@@ -921,7 +938,7 @@ async function generateAI(t,prev){
  controller=null;clearActions();waitDone();
  if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!restrictedRilpy(result.text,rules)){
   priorAI=result.text;originLabel('Gemini · AI 답변');bubble(result.text);note('Gemini · 후속 질문에는 직전 AI 답변만 참고해요.');
-  speak('screen');
+  speak('ai',result.text);
  }else{
   const msg=result?.status==='limit'?'무료 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.':result?.status==='blocked'?'이 질문은 안전하게 답하기 어려워요.':'지금은 Gemini 응답을 받을 수 없어요. 기기 기능은 계속 쓸 수 있어요.';
   reply(msg);if(result?.status==='blocked')mark('unsupported');note('기기 안내 · AI 답변 없음')
