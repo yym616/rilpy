@@ -295,7 +295,7 @@ function bubble(t,me=false){
  const p=document.createElement('div');p.className='line'+(me?' me':'');p.textContent=t;
  $('messages').append(p);$('messages').scrollTop=$('messages').scrollHeight;return p
 }
-function reply(t,n){bubble(t);if(n)return speak(n);const ticket=seq;setTimeout(()=>{if(ticket===seq&&!run)speak(null,t)},65)}
+function reply(t,n){bubble(t);mem.said=t;if(n)return speak(n);const ticket=seq;setTimeout(()=>{if(ticket===seq&&!run)speak(null,t)},65)}
 // 몸 지도 · 초기 버전. 좌우는 본인 기준이다. 점선 부위는 동작이 아직 없어 준비 중이라고 답한다.
 let mapBox=null;
 function closeMap(){mapBox?.remove?.();mapBox=null}
@@ -319,7 +319,11 @@ function openMap(){document.body.classList.remove('welcome');
 }
 const sayZone=name=>name+(/목$|등$|무릎$|골반$/.test(name)?'이':'가')+' 뻐근해요';
 function clearActions(){$('actions').replaceChildren()}
-function act(t,f,c){return addButton('actions',t,()=>{clearActions();f()},c)}
+function act(t,f,c,m){
+ const b=addButton('actions',t,()=>{clearActions();f()},c)
+ if(m){b.ariaLabel=m.title+(m.path?', 사진 있음':', 음성만');if(m.path)b.style.backgroundImage='url("'+m.path+'")'}
+ return b
+}
 function cancel(){cancelVoice();if(record){record.onresult=null;record.abort();record=null}}
 const hello='안녕, 나는 릴피예요! 궁금한 걸 편하게 말해 주세요.\n말풍선의 질문을 눌러도 돼요.';
 const poseSummary5=[["\uc2a4\ucffc\ud2b8", "\uc2a4\ucffc\ud2b8 \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 576\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 17.1\u00b0, \ubb34\ub98e 34.9\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\ub7f0\uc9c0", "\ub7f0\uc9c0 \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 5399\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 22.2\u00b0, \ubb34\ub98e 51.2\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\ud50c\ub7ad\ud06c", "\ud50c\ub7ad\ud06c \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 200\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 56.2\u00b0, \ubb34\ub98e 82.7\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\ud478\uc2dc", "\ud478\uc2dc \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 1216\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 123.8\u00b0, \ubb34\ub98e 81.6\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\uceec", "\uceec \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 2300\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 171.7\u00b0, \ubb34\ub98e 2.4\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\ud504\ub808\uc2a4", "\ud504\ub808\uc2a4 \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 566\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 130.4\u00b0, \ubb34\ub98e 4.0\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\ub85c\uc6b0", "\ub85c\uc6b0 \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 2551\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 92.2\u00b0, \ubb34\ub98e 7.1\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."], ["\ud06c\ub7f0\uce58", "\ud06c\ub7f0\uce58 \uba85\uce6d\uc774 \ud3ec\ud568\ub41c 2423\uac1c \ud6c8\ub828 \uc2dc\ud000\uc2a4\uc5d0\uc11c \uc591\ucabd \ud3c9\uade0 2D \ubcc0\ud654\ud3ed\uc758 \uc911\uc559\uac12\uc740 \ud314\uafc8\uce58 52.7\u00b0, \ubb34\ub98e 64.8\u00b0\uc608\uc694. \ucd2c\uc601 \uc870\uac74\uc774 \ub2ec\ub77c \uc6b4\ub3d9 \ubaa9\ud45c\ub098 \uad50\uc815 \uae30\uc900\uc73c\ub85c \uc4f0\uc9c0 \uc54a\uc544\uc694. \uc544\ub798\uc5d0\uc11c\ub294 \ubcc4\ub3c4\uc758 \uac00\ubcbc\uc6b4 \ub3d9\uc791\uc744 \uc120\ud0dd\ud560 \uc218 \uc788\uc5b4\uc694."]];
@@ -486,9 +490,7 @@ function menuMoves(area){
  reply(areaNames[area]+' · 동작을 선택하세요.')
  // 사진이 있는 동작은 작은 사진을, 없는 동작은 ‘음성만’을 버튼에 붙인다
  list.forEach(m=>{
-  const b=act(m.title,()=>preview([m]),m.path?'withPhoto':'voiceOnly')
-  b.ariaLabel=m.title+(m.path?', 사진 있음':', 음성만')
-  if(m.path)b.style.backgroundImage='url("'+m.path+'")'
+  act(m.title,()=>preview([m]),m.path?'withPhoto':'voiceOnly',m)
  })
  act('다른 부위',()=>menuMoves())
 }
@@ -561,6 +563,15 @@ function demoEnd(ok){
 }
 click('demoPrev',()=>skipDemo(-1));click('demoNext',()=>skipDemo(1))
 $('demoPic').onerror=()=>show('demoPic',false)
+// 설명이나 추천을 묻는 말. 위험 신호가 섞이면 alarm이 먼저 걸러 규칙으로 보낸다.
+const asking=/몇번|몇분|몇시간|몇세트|얼마나|언제|왜|이유|원인|뭐야|뭔가|무엇|뭐가|뭐를|뭐해|뭐하|뭘|어떤|무슨|어떻게|어떡|방법|효과|차이|좋을까|괜찮을까|해도(돼|되|될|괜찮)|도움|추천|예방|습관|팁|루틴|계획|조언|알려|궁금|가르쳐|설명|하려면|좋아지|올리|높이|따른|맞는|맞춰/
+// 뜻·원인·예방을 묻는 일반 지식 질문은 Gemini로 보낸다. 본인 증상이나 응급 신호가 섞이면 보내지 않는다.
+const urgentTalk=/마비|흉통|숨이|숨차|숨쉬|호흡|의식|실신|경련|쓰러|식은땀|힘이?빠|힘이?안들|갑자기|급격|점점|심해|가슴이|시야|어눌|말이꼬|말이안|죽고|죽을|자살|자해|극단적|다쳤|다친|다쳐|삐었|삐끗|접질|부러|넘어/
+const ownBody=/^(나|내|난|제|저)(가|는|도|한테)?(?=목|어깨|허리|무릎|머리|배|팔|다리|손|발|등|지금|요즘|계속|어제|오늘|아|저)|지금|요즘|요새|계속|어제|오늘|아침부터|며칠|(아프|아파|아픈|저려|저린|저리|쑤셔|어지러|부었|붓)(요|다|네|네요|는데|데|서|고|어|워|워요|는데요|지)?[.?!]*$|(아픈데|저린데|아파서|저려서|쑤셔서|어지러워서|부어서)/
+const knowledge=s=>/뭐야|뭔가요|뭐예요|무엇|뜻|왜생|왜나|생기|생겨|원인|차이|예방|막으려면|좋은(음식|운동|습관|자세)|피해야|증상(은|이|에는)|어떤(병|증상|질환)|위험한가|설명/.test(s)&&!urgentTalk.test(s)&&!ownBody.test(s)
+const alarm=s=>!knowledge(s)&&alarmWords(s)
+const alarmWords=s=>/통증|아프|아파|아픔|아픈|쑤시|쑤셔|욱신|시큰|부종|부었|부어|붓|다쳤|다친|다쳐|다치|저리|저림|저려|저린|저릿|마비|어지|쓰러|흉통|숨이|숨차|숨쉬|호흡|낙상|접질|삐었|삐끗|힘이?빠|힘이?없|힘이?안들|감각|멍이|찌릿|열감|골절|골다공|부러|디스크|탈구|발열|열이나|고열|못걷|못움직|안움직|못디|걷기힘|넘어졌|넘어져|뻗치|식은땀|시야|비틀|어눌|말이꼬|말이잘안|말이안나|파랗|파래|시퍼렇|창백|하얗게|가슴이?.{0,4}(답답|조이|조여|압박|뻐근)|실신|의식|경련|죽고|죽을|자살|자해|극단적|수술|두통|재발|외상|부상|타박|갑자기/.test(s)||/목|어깨|손목|발목|허리|무릎|등이|팔|다리/.test(s)&&/심해|심한|심하|너무|악화|점점|못돌|안돌|불편/.test(s)
+const visualAsk=s=>/^(사진|그림|사진으로)?(스트레칭|동작목록|스트레칭목록|운동목록)/.test(s)||/(스트레칭|동작사진|사진)(보여줘)?[.!?]?$/.test(s)&&s.length<=14
 function visualRoute(s){
  if(mem.lock&&/몸지도|운동|스트레칭|뻐근|어깨|손목|발목|^목|시작|동작/.test(s)&&!/마비|흉통|저려|저림|숨이|갑자기|아파/.test(s)){onHold();return true}
  if(/^(사진으로|사진|그림)?(스트레칭|동작목록|스트레칭목록|운동목록)(보여줘|할래|따라하기|해줘)?[.!?]?$/.test(s)&&!activeZone){menuMoves();return true}
@@ -958,7 +969,7 @@ let rules=null;
 const rulesReady=(async()=>{
  try{const res=await fetch('rules.json',{cache:'no-cache',credentials:'same-origin'});if(res.ok)rules=parseRules(await res.text())}catch{}
 })();
-const autoKey='rilpy.auto.v1';
+const autoKey='rilpy.auto.v2';
 let autoAI=false,priorAI='',aiRun=0,controller=null,waiting=null;
 function waitDone(){waiting?.remove?.();waiting=null}
 try{autoAI=localStorage.getItem(autoKey)==='on'}catch{}
@@ -967,12 +978,12 @@ function cancelAI(){
  if(controller)controller.abort();
  controller=null;
 }
-function autoNote(){return autoAI?'필요한 질문만 Google 무료 Gemini로 보내요. 이름·건강 정보는 넣지 마세요.':'기기에서만 답해요. Gemini로 보내지 않아요.'}
-function showAuto(){txt('notice',autoAI?'일반 질문은 Gemini로 전송돼요':'');
+function autoNote(){return autoAI?'질문을 Google 무료 Gemini로 보내요. 이름과 실제 건강 정보는 넣지 마세요.':'기기에서만 답해요. Gemini로 보내지 않아요.'}
+function showAuto(){txt('notice',autoAI?'질문은 Gemini로 전송돼요':'');
  txt('auto','Gemini '+(autoAI?'켜짐':'꺼짐'));$('auto').ariaPressed=String(autoAI);
 }
 click('auto',()=>{
- if(!autoAI&&!confirm('일반 질문과 직전 AI 답변을 Google Gemini로 전송할까요? 개인·건강 정보는 입력하지 마세요.'))return;autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
+ if(!autoAI&&!confirm('질문과 직전 답변, 가상 컨디션 기록을 Google Gemini로 전송할까요? 무료판이라 Google이 서비스 개선에 쓸 수 있어요. 이름이나 실제 건강 정보는 입력하지 마세요.'))return;autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
  if(!autoAI){cancelVoice();const busyAI=!!controller;cancelAI();priorAI='';if(busyAI){clearActions();waitDone()}}
  showAuto();note(autoNote())
 });
@@ -980,13 +991,40 @@ showAuto();
 function originLabel(label){
  const p=bubble(label);p.className='line sourceTag';
 }
-async function askAI(t,previous){
- const request=aiRun;await rulesReady;if(request!==aiRun)return;
- const prev=rules&&isReplyRilpy(t,rules)?previous:'';
- if(!autoAI||!rules||!allowedRilpy(t,prev,rules))return defer('unsupported');
- return generateAI(t,prev)
+// Gemini에는 질문과 함께 MR-1 가상 기록, 앱에 있는 동작 이름, 직전 답만 보낸다. 위험 신호는 보내지 않고 규칙이 먼저 멈춘다.
+const bodyTalk=/컨디션|점수|회복|운동|스트레칭|동작|몸|근육|뻐근|뻣뻣|결려|뭉|자세|체력|러닝|런닝|달리|뛰|뛸|걷|걸음|산책|조깅|훈련|마라톤|페이스|km|잠|수면|잤|졸|깨|피곤|피로|지쳤|지쳐|쉬|휴식|심박|먹|식사|식단|음식|아침|점심|저녁|간식|단백질|물|커피|카페인|술|체중|살|다이어트|건강|스트레스|목|어깨|등|허리|골반|허벅지|무릎|종아리|발목|손목|팔꿈치/
+const moveTalk=/컨디션|운동|스트레칭|동작|몸|근육|뻐근|뻣뻣|결려|뭉|자세|풀|체력|목(?!표|록|소리)|어깨|허리|골반|허벅지|무릎|종아리|발목|팔꿈치/
+const areaOf=t=>Object.entries({neck:/목(?!표|록|소리|적|요일)|고개/,shoulder:/어깨/,upper_back:/등(?=이|을|은|스|근|운|통|쪽|\s|$)/,lower_back:/허리/,pelvis_hip:/골반|엉덩이/,thigh:/허벅지/,knee:/무릎/,calf:/종아리/,ankle_foot:/발목/,elbow:/팔꿈치/}).find(([k,r])=>r.test(t.replace(/손목/g,'')))?.[0]
+function factsAI(t,previous){
+ const c=cleanRilpy(t),day=engine&&(mem.engine||bodyTalk.test(c))?engine.samples[engineDay%engine.samples.length]:null,out=[]
+ if(day)out.push('가상 기록: '+day.label+', 컨디션 '+day.score+'점('+day.grade+'), '+Object.values(day.values).map(x=>x.name+' '+x.today+'(평소 '+x.usual+')').join(', ')+'. 권고: '+(day.ask?'피로를 먼저 물어보기':day.action))
+ if(moveTalk.test(c)||mem.engine&&/그럼|뭐|추천|어떤|무슨/.test(c)){
+  const area=areaOf(c),list=area?library.filter(m=>m.part.includes(area)).sort((a,b)=>Number(!!b.path)-Number(!!a.path)).slice(0,5):seated
+  out.push('동작: '+list.map(m=>m.title).join(', '))
+ }
+ const room=rules.maxReply-out.join(' / ').length-12,last=(previous||'').replace(/\s+/g,' ').slice(0,Math.max(0,room))
+ if(last&&!restrictedRilpy(last,rules))out.push('직전 답: '+last)
+ return {text:out.join(' / ').slice(0,rules.maxReply),day}
 }
-async function generateAI(t,prev){
+async function askAI(t,previous){
+ const request=aiRun;await rulesReady;await engineReady;if(request!==aiRun)return;
+ if(!autoAI||!rules)return defer('unsupported')
+ if(mem.lock&&bodyTalk.test(cleanRilpy(t)))return onHold()
+ if(privateRilpy(t))return reply('이름, 회사, 연락처 같은 정보는 빼고 다시 물어봐 주세요.')
+ const ask=t.normalize('NFKC').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 .,!?~"'·:()…\-]/g,' ').slice(0,rules.maxQuestion),facts=factsAI(t,previous)
+ if(!allowedRilpy(ask,facts.text,rules))return defer('unsupported');
+ return generateAI(ask,facts.text,facts.day)
+}
+// 컨디션이 낮은 날 강한 운동을 권하면 쓰지 않고 엔진 권고로 답한다
+const tooHard=(text,day)=>!!day&&day.score<70&&text.split(/(?<=[.!?])\s*/).some(x=>/고강도|강도 높|인터벌|전력|무거운 (중량|무게)|한계까지|스퍼트/.test(x)&&!/피|말|쉬|않|줄|미루|대신|다음/.test(x))
+function moveButtons(question,answer){
+ const flat=x=>x.replace(/\s/g,''),named=library.filter(m=>flat(answer).includes(flat(m.title))).slice(0,3)
+ for(const m of named)act(m.title,()=>preview([m]),m.path?'withPhoto':'voiceOnly',m)
+ const area=areaOf(cleanRilpy(question))
+ if(!named.length&&area)act(areaNames[area]+' 동작 보기',()=>menuMoves(area))
+ else if(!named.length&&/운동|스트레칭|동작/.test(question))act('사진 스트레칭 보기',()=>menuMoves())
+}
+async function generateAI(t,prev,day){
  const request=++aiRun;controller=new AbortController();
  const ac=controller,timer=setTimeout(()=>ac.abort(),25000);
  clearActions();waitDone();waiting=bubble('···');waiting.className='line wait';note('Gemini에 물어보는 중이에요…');
@@ -1000,8 +1038,9 @@ async function generateAI(t,prev){
  if(request!==aiRun)return;
  controller=null;clearActions();waitDone();
  if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!restrictedRilpy(result.text,rules)){
-  priorAI=result.text;originLabel('Gemini · AI 답변');bubble(result.text);note('Gemini · 후속 질문에는 직전 AI 답변만 참고해요.');
-  speak('ai',result.text);
+  if(tooHard(result.text,day)){originLabel('MR-1 엔진 · 가상 기록 ‘'+day.label+'’');return reply(day.action)}
+  priorAI=result.text;originLabel(day?'Gemini · AI 답변 · MR-1 가상 기록 참고':'Gemini · AI 답변');bubble(result.text);mem.said=result.text;note('Gemini · AI 답변은 틀릴 수 있어요.');
+  moveButtons(t,result.text);speak('ai',result.text);
  }else{
   const msg=result?.status==='limit'?'무료 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.':result?.status==='blocked'?'이 질문은 안전하게 답하기 어려워요.':'지금은 Gemini 응답을 받을 수 없어요. 기기 기능은 계속 쓸 수 있어요.';
   reply(msg);if(result?.status==='blocked')mark('unsupported');note('기기 안내 · AI 답변 없음')
@@ -1035,7 +1074,7 @@ async function answerEngine(kind,part){
   action:()=>r.action+'\n'+r.reason
  };
  const text=answers[kind]?answers[kind]():v[kind]?compare(v[kind])+'예요.\n'+r.action:'이 가상 기록에는 해당 측정값이 없어요.';
- originLabel('MR-1 엔진 · 가상 기록 ‘'+day.label+'’');reply(text);speak(null,text);
+ mem.engine=true;originLabel('MR-1 엔진 · 가상 기록 ‘'+day.label+'’');reply(text);speak(null,text);
  note('기기가 아직 연결되지 않아 가상 기록으로 보여 드려요. Gemini 미사용');
  if(day.ask&&!part){act('피곤해요',()=>{bubble('피곤해요',true);return answerEngine('action','tired')});act('괜찮아요',()=>{bubble('괜찮아요',true);return answerEngine('action','fine')})}
  if(kind!=='why')act('왜 그래?',()=>{bubble('왜 그래?',true);return answerEngine('why')});
@@ -1052,7 +1091,7 @@ function decide(t){
 }
 async function send(t){
  t=t.trim();if(!t)return;if(run){end(false);if(!/^(중단|그만|멈춰)$/.test(t))halt();return;}closeMap();
- cancelAI();waitDone();const prevReply=priorAI;priorAI='';cancel();view('chat');$('q').value='';clearActions();bubble(t,true);note('기기 규칙 · Gemini 미사용');
+ cancelAI();waitDone();const prevReply=priorAI||mem.said||'';priorAI='';cancel();view('chat');$('q').value='';clearActions();bubble(t,true);note('기기 규칙 · Gemini 미사용');
  const clean=t.normalize("NFKC").replace(/\s/g,"");
  document.body.classList.remove('welcome');$('tools').hidden=true;
  if(/갑자기|별안간|급격히/.test(clean)&&/시야|흐릿|안보|비틀|균형|한쪽|마비|말이|얼굴이처|힘이빠/.test(clean)){halt();reply('운동을 멈추고 즉시 119에 연락하세요. 직접 운전하지 마세요.');return}
@@ -1064,13 +1103,16 @@ async function send(t){
  return gate(list,n+1,checked)
  }
 }
+await rulesReady;
+const ai=autoAI&&!!rules&&!mem.lock,own=/^(뭐할수있|무엇을할수있|뭘할수있|릴피사용법|사용법|도움말)/.test(clean)||engineKind(clean)==='why'||decide(clean)==='pace'&&!!pace(clean)
+if(ai&&!own&&stage===-1&&(quickTest||!activeZone)&&!alarm(clean)&&!visualAsk(clean)&&(asking.test(clean)||symptoms.test(clean))){activeZone=null;return askAI(t,prevReply)}
 if(visualRoute(clean)||flow5(clean))return;
  if(/^(그만|중단|취소|멈춰)(해|줘|할래|하기)?[.!]?$/.test(clean)){stage=-1;activeZone=null;reply(cues.stop,'stop');return}
  if(stage===-2&&activeZone)return mobility(clean);
  if(stage>=0&&/^(예|네|아니요|아뇨|아니|모르겠어요)[.!]?$/.test(clean)){if(/모르/.test(clean))return halt("screening");if((/^예|^네/.test(clean)!==(stage===2)))return halt();screen(stage+1);return}
  if(stage>=0&&activeZone&&!symptoms.test(clean)&&!/찌릿|넘어|시야|흐릿|비틀|가슴|저려|심해|다친|숨|파래|못걸|힘이빠/.test(clean)){
  reply('답을 확인하기 어려워요. 아래에서 골라 주세요.');screen(stage);return}
- if(stage>=0||activeZone){halt(symptoms.test(clean)?'risk':'screening');return}
+ if(stage>=0||activeZone&&!quickTest){halt(symptoms.test(clean)?'risk':'screening');return}
  stage=-1;activeZone=null;
  if(/^(?:목걸이|목도리|가방끈)(?:줄|길이)?[이가]?(?:너무|조금)?(?:짧|길|무겁|두껍)(?:네|어|어요|다|네요)[.!?]?$/.test(clean)){reply('물건에 대한 말씀이군요. 운동은 시작하지 않을게요.');return}if(symptoms.test(clean)&&!/^(?:오늘|내일|요즘|요새|자꾸|나|진짜|괜히|발표|시험|면접|사람들|앞에|때문에|생각하면|서면|만|하면|이라|이라서|때|할때|만보면|보면|가기전에|가는게|너무|막|마음이|기분이|혼자|있으면|정말){1,12}(?:긴장돼|긴장되네|떨려|불안해|우울해|외로워|속상해|초조해)(?:요|서그래)?[.!?]*$/.test(clean)&&!/^(?:요즘|요새|매일|밤에)?잠(?:이드는|드는|들기까지)(?:데|시간이)?너무오래걸(?:려|려요|린다|립니다)[.!?]?$/.test(clean))return halt();
  if(privateRilpy(t)){reply('개인정보와 민감한 정보는 빼고 가상 질문으로 다시 물어봐 주세요.');return}
@@ -1081,6 +1123,7 @@ if(visualRoute(clean)||flow5(clean))return;
  await rulesReady;
 
  const kind=engineKind(clean);if(kind)return answerEngine(kind);
+ if(ai&&!own&&(decide(clean)||/운동|스트레칭|근육|추천|도와줘|뭐하지|어떡해|몸풀기/.test(clean)&&!/^(목|어깨|손목|발목)/.test(clean)))return askAI(t,prevReply)
  const k=decide(clean);
  if(k==='pace'){
  const answer=pace(clean);
@@ -1098,6 +1141,7 @@ if(visualRoute(clean)||flow5(clean))return;
  defer('unclear',cues.unclear+' 목, 어깨, 손목, 발목 중 하나를 골라 주세요.','unclear');
  zones.forEach(z=>act(z[1].split(' ')[0],()=>send(z[1])));act('몸 지도에서 고르기',openMap);return
  }
+ if(ai&&(match.length||/허리|무릎|골반|등이|종아리|가슴|손가락|팔꿈치/.test(clean)))return askAI(t,prevReply)
  if(match.length||/허리|무릎|골반|등이|스트레칭|근육|종아리|운동|코칭|가슴|손가락|팔꿈치/.test(clean)){defer('body','지금은 목·어깨·손목·발목의 정해진 동작만 안내할 수 있어요. 다른 부위나 동작은 아직 준비 중이에요.','help');act('몸 지도에서 고르기',openMap);return}
  if(/^(고마워|고마워요|감사합니다|땡큐)[.?!~]*$/.test(clean))reply('언제든 불러 주세요!');
  else if(/^(뭐할수있어|무엇을할수있어|뭘할수있어|릴피사용법|사용법|도움말|뭐할수있니)[.?!~]*$/.test(clean))reply('가상 기록으로 오늘 컨디션을 설명하고, 목·어깨·손목·발목의 가벼운 동작과 목표 페이스 계산을 도와드려요. 일반 습관 질문은 필요할 때 Gemini가 답해요.');
