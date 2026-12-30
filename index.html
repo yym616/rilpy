@@ -84,10 +84,19 @@ body:has(#coach:not([hidden])) .hero{display:none}
 #coach:has(#demoPic:not([hidden])) .timer{font-size:42px;line-height:1.15}
 #coach .warn{margin:8px auto}
 @media(max-height:660px){#demoPic{max-height:23dvh}#coach .row button{padding:7px}#coach .warn{font-size:12px}}
-.actions button.photoFirst{order:-1;color:white;background:#33221e}.poseCard{width:158px}.poseCard img{height:min(16dvh,140px)}#coach:has(#demoPic:not([hidden])) .row{gap:6px}</style>
+.actions button.photoFirst{order:-1;color:white;background:#33221e}.poseCard{width:158px}.poseCard img{height:min(16dvh,140px)}#coach:has(#demoPic:not([hidden])) .row{gap:6px}nav #auto{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;min-height:42px;padding:0 51px 0 13px;border-radius:99px;color:#48474d;background:#ecebf0;border:1px solid #dedce0;font-size:14px;font-weight:750;white-space:nowrap}
+#auto:before,#auto:after{content:'';position:absolute;top:50%;transform:translateY(-50%);transition:all .16s}
+#auto:before{right:10px;width:33px;height:20px;background:#74757b;border-radius:20px}
+#auto:after{right:26px;width:15px;height:15px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
+nav #auto[aria-pressed=true]{color:white;background:#4534b7;border-color:#3e32a7}
+#auto[aria-pressed=true]:before{background:white}
+#auto[aria-pressed=true]:after{right:13px;background:#4534b7}
+@media(max-width:480px){header{padding:0 9px}.brand{font-size:21px;gap:4px}.brand svg{width:22px}nav .icon{width:34px}nav .plain{font-size:12px;padding:6px}nav #auto{padding-left:9px;padding-right:47px;font-size:12px}}
+@media(max-width:365px){.brand{font-size:0;gap:0}.brand svg{width:27px}nav .icon{width:32px}}
+</style>
 <body>
 <header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#FF520A" d="M3 23Q3 15 10 11Q7 2 12 2Q16 2 17 9H21Q24 2 28 5Q31 7 27 12Q34 17 33 25Q32 32 18 32Q3 32 3 23"/></svg>rilpy</div>
-<nav><button id="home" class="plain" title="대화를 지우고 새로 시작">새 대화</button><button class="icon" id="sound" aria-label="목소리 설정"></button><button class="icon" id="more" aria-label="더 보기" aria-expanded="false">•••</button></nav><div id="tools" hidden><button class="pill" id="feedback">피드백</button><button type="button" id="auto" class="autoBtn" aria-pressed="true">Gemini 자동 켜짐</button><button id="erase5">기록 삭제</button><button id="info" class="smalllink">이용 안내와 출처 ↗</button></div></header>
+<nav><button type="button" id="auto" class="autoBtn" aria-pressed="false">Gemini 꺼짐</button><button id="home" class="plain" title="대화를 지우고 새로 시작">새 대화</button><button class="icon" id="sound" aria-label="목소리 설정"></button><button class="icon" id="more" aria-label="더 보기" aria-expanded="false">•••</button></nav><div id="tools" hidden><button class="pill" id="feedback">피드백</button><button id="erase5">기록 삭제</button><button id="info" class="smalllink">이용 안내와 출처 ↗</button></div></header>
 <main>
 <div class="hero"><button class="pet" id="pet" aria-label="릴피 인사 듣기">
 <svg viewBox="0 0 340 300" role="img" aria-label="두 귀와 작은 미소가 있는 주황색 릴피">
@@ -812,7 +821,7 @@ function cancelAI(){
 }
 function autoNote(){return autoAI?'필요한 질문만 Google 무료 Gemini로 보내요. 이름·건강 정보는 넣지 마세요.':'기기에서만 답해요. Gemini로 보내지 않아요.'}
 function showAuto(){txt('notice',autoAI?'일반 질문은 Gemini로 전송돼요':'');
- txt('auto','Gemini 자동 '+(autoAI?'켜짐':'꺼짐'));$('auto').ariaPressed=String(autoAI);
+ txt('auto','Gemini '+(autoAI?'켜짐':'꺼짐'));$('auto').ariaPressed=String(autoAI);
 }
 click('auto',()=>{
  if(!autoAI&&!confirm('일반 질문과 직전 AI 답변을 Google Gemini로 전송할까요? 개인·건강 정보는 입력하지 마세요.'))return;autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
@@ -964,7 +973,7 @@ click('mic',()=>{
  try{r.start();$('mic').classList.add('record');note('듣고 있어요… 마이크를 다시 누르면 멈춰요.')}catch{r.onend();r.onerror()}
  })
 });
-click('info',()=>dialog('릴피 이용 안내','<p>코칭 부위·횟수·불편 표시를 이 기기에 저장해요. 더 보기에서 삭제할 수 있어요.</p><details><summary>AI 학습 자료</summary><p>한국지능정보사회진흥원(NIA) 사업 결과 활용 · <a href="https://aihub.or.kr" target="_blank" rel="noopener">AI Hub</a><br>초거대 AI 헬스케어 질의응답 데이터 · 전문 의학지식 데이터 · 필수의료 의학지식 데이터 · 비대면 진료를 위한 의료진 및 환자 음성 · 주제별 텍스트 일상 대화 데이터 · 감정이 태깅된 자유대화 (성인) · 한국인 대화음성 · 심리상담 데이터 · 근골격계 질환 생체 신호 데이터 · 치매 고위험군 웨어러블 라이프로그 · 피트니스 자세 이미지</p></details><p>성인을 위한 기능 시연이에요. 실제 질환의 진단이나 치료에는 사용할 수 없어요. 불편하면 바로 멈추세요.</p><p>컨디션 답변은 MR-1 엔진이 가상 기록을 분석한 결과예요. 실제 측정값이 아니에요. 동작과 문진은 기기에서 처리해요. 로그인 없이 동작 안내와 목표 페이스 계산을 이용할 수 있어요. 메뉴에서 Gemini를 켠 경우 기기에서 답하기 어려운 일반 습관·대화 질문은 Google 무료 Gemini API로 자동 전송해요. 후속 질문에는 직전 AI 답변을 함께 보낼 수 있어요. Google이 입력과 답변을 서비스 개선에 쓰거나 검토할 수 있으니 건강·개인·회사 정보를 입력하지 마세요. 입력창 아래 ‘Gemini 자동’을 누르면 끌 수 있어요. 피드백에서 이 기기 기록을 확인하고 지울 수 있어요. 답하지 못한 유형은 중복 방지용 임의 번호와 함께 개발자의 Drive에 자동 집계돼요. 실제 개인정보는 입력하지 마세요.</p><p>동작 참고 · NHS inform</p><div id="sources"></div><p class="note">릴피의 한국어 고정 안내는 Supertonic 3 F2 합성 음성이에요. 음성 인식은 기기 및 서비스에 따라 다를 수 있어요.</p><a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener noreferrer">음성 모델</a> · <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">Gemini 약관</a>'));
+click('info',()=>dialog('릴피 이용 안내','<p>코칭 부위·횟수·불편 표시를 이 기기에 저장해요. 더 보기에서 삭제할 수 있어요.</p><details><summary>AI 학습 자료</summary><p>한국지능정보사회진흥원(NIA) 사업 결과 활용 · <a href="https://aihub.or.kr" target="_blank" rel="noopener">AI Hub</a><br>초거대 AI 헬스케어 질의응답 데이터 · 전문 의학지식 데이터 · 필수의료 의학지식 데이터 · 비대면 진료를 위한 의료진 및 환자 음성 · 주제별 텍스트 일상 대화 데이터 · 감정이 태깅된 자유대화 (성인) · 한국인 대화음성 · 심리상담 데이터 · 근골격계 질환 생체 신호 데이터 · 치매 고위험군 웨어러블 라이프로그 · 피트니스 자세 이미지</p></details><p>성인을 위한 기능 시연이에요. 실제 질환의 진단이나 치료에는 사용할 수 없어요. 불편하면 바로 멈추세요.</p><p>컨디션 답변은 MR-1 엔진이 가상 기록을 분석한 결과예요. 실제 측정값이 아니에요. 동작과 문진은 기기에서 처리해요. 로그인 없이 동작 안내와 목표 페이스 계산을 이용할 수 있어요. 상단에서 Gemini를 켠 경우 기기에서 답하기 어려운 일반 습관·대화 질문은 Google 무료 Gemini API로 자동 전송해요. 후속 질문에는 직전 AI 답변을 함께 보낼 수 있어요. Google이 입력과 답변을 서비스 개선에 쓰거나 검토할 수 있으니 건강·개인·회사 정보를 입력하지 마세요. 입력창 아래 ‘Gemini 자동’을 누르면 끌 수 있어요. 피드백에서 이 기기 기록을 확인하고 지울 수 있어요. 답하지 못한 유형은 중복 방지용 임의 번호와 함께 개발자의 Drive에 자동 집계돼요. 실제 개인정보는 입력하지 마세요.</p><p>동작 참고 · NHS inform</p><div id="sources"></div><p class="note">릴피의 한국어 고정 안내는 Supertonic 3 F2 합성 음성이에요. 음성 인식은 기기 및 서비스에 따라 다를 수 있어요.</p><a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener noreferrer">음성 모델</a> · <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">Gemini 약관</a>'));
 $('info').addEventListener('click',()=>{if(engine){const v=document.createElement('p');v.className='note';v.textContent='MR-1 엔진 버전 '+engine.engine;$('body').append(v)}const base='https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/',arm=base+'arm-shoulder-and-hand-problems-and-conditions/';
  [base+'neck-and-back-problems-and-conditions/exercises-for-neck-problems',arm+'exercises-for-shoulder-problems',arm+'exercises-for-wrist-hand-and-finger-problems/','https://www.nhsinform.scot/healthy-living/preventing-falls/keeping-well/strength-and-balance-exercises'].forEach((url,i)=>{
  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noreferrer';a.textContent=['목','어깨','손목','발목'][i];$('sources').append(a,'　')})});
