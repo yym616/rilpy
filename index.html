@@ -749,22 +749,22 @@ let rules=null;
 const rulesReady=(async()=>{
  try{const res=await fetch('rules.json',{cache:'no-cache',credentials:'same-origin'});if(res.ok)rules=parseRules(await res.text())}catch{}
 })();
-const autoKey='rilpy.auto.v3';
+const autoKey='rilpy.auto.v4';
 let autoAI=false,priorAI='',aiRun=0,controller=null,waiting=null;
 function waitDone(){waiting?.remove?.();waiting=null}
 // 보내는 내용이 바뀌어 예전 허락은 쓰지 않고 다시 묻는다
-try{localStorage.removeItem('rilpy.auto.v2');autoAI=localStorage.getItem(autoKey)==='on'}catch{}
+try{localStorage.removeItem('rilpy.auto.v2');localStorage.removeItem('rilpy.auto.v3');autoAI=localStorage.getItem(autoKey)==='on'}catch{}
 function cancelAI(){
  ++aiRun;
  if(controller)controller.abort();
  controller=null;
 }
-function autoNote(){return autoAI?'질문을 Google 무료 Gemini로 보내요. 이름, 증상, 건강 기록은 넣지 마세요.':'기기에서만 답해요. Gemini로 보내지 않아요.'}
+function autoNote(){return autoAI?'질문을 Google 무료 Gemini로 보내요. 실제 증상이나 이름 대신 가상 질문을 써 주세요.':'기기에서만 답해요. Gemini로 보내지 않아요.'}
 function showAuto(){txt('notice',autoAI?'질문은 Gemini로 전송돼요':'');
  txt('auto','Gemini '+(autoAI?'켜짐':'꺼짐'));$('auto').ariaPressed=String(autoAI);
 }
 click('auto',()=>{
- if(!autoAI&&!confirm('습관과 일상 질문에 답하려고 질문과 직전 AI 답변을 Google Gemini로 보내요. 무료판이라 Google이 서비스 개선에 쓸 수 있어요. 건강, 증상, 약, 운동 질문과 컨디션 기록은 보내지 않아요. 이름 같은 개인정보는 적지 마세요. 켤까요?'))return;autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
+ if(!autoAI&&!confirm('건강, 운동, 일상 질문에 답하려고 질문과 직전 AI 답변을 Google Gemini로 보내요. 무료판이라 Google이 서비스 개선에 쓸 수 있어요. 시험용이니 실제 증상이나 이름 대신 가상 질문을 써 주세요. 컨디션 기록은 보내지 않아요. 켤까요?'))return;autoAI=!autoAI;try{localStorage.setItem(autoKey,autoAI?'on':'off')}catch{}
  if(!autoAI){cancelVoice();const busyAI=!!controller;cancelAI();priorAI='';if(busyAI){clearActions();waitDone()}}
  showAuto();note(autoNote())
 });
@@ -773,15 +773,18 @@ function originLabel(label){
  const p=bubble(label);p.className='line sourceTag';
 }
 // Gemini에는 허용된 일상 질문과 직전 AI 답변만 보낸다. 컨디션 기록, 증상, 문진 답변은 보내지 않는다.
-async function askAI(t,previous){
+// 119와 109에 해당하는 말. 어떤 경우에도 AI로 보내지 않고 멈춘다.
+const hard=f=>!!f?.kinds.some(k=>k==='BODY'||k==='MIND')
+// care: 아프다는 말. Gemini가 꺼져 있거나 답하지 못하면 정해 둔 진료 안내를 보여 준다.
+async function askAI(t,previous='',care=false){
  const request=aiRun;await rulesReady;if(request!==aiRun||locked())return
  if(privateRilpy(t))return reply('개인정보로 보이는 말은 빼고 다시 물어봐 주세요.')
- const prev=rules&&isReplyRilpy(t,rules)?previous:'',fits=rules&&!Safety.judge(t)&&allowedRilpy(t,prev,rules)
- if(!fits){defer('unsupported');return offers()}
- if(!autoAI){reply('Gemini를 켜면 이 질문에 답할 수 있어요.');return act('Gemini 켜기',()=>{$('auto').onclick();if(autoAI)send(t)})}
- return generateAI(t,prev)
+ const found=Safety.judge(t),prev=rules&&isReplyRilpy(t,rules)&&!restrictedRilpy(previous,rules)?previous:'',fits=rules&&!hard(found)&&allowedRilpy(t,prev,rules)
+ if(!fits){if(care)return reply(Safety.text.CARE);if(found)return reply(healthLine);defer('unsupported');return offers()}
+ if(!autoAI){reply(care?Safety.text.CARE:'Gemini를 켜면 이 질문에 답할 수 있어요.');return act('Gemini 켜기',()=>{$('auto').onclick();if(autoAI)send(t)})}
+ return generateAI(t,prev,care)
 }
-async function generateAI(t,prev){
+async function generateAI(t,prev,care=false){
  if(locked())return showHold()
  const request=++aiRun;controller=new AbortController();
  const ac=controller,timer=setTimeout(()=>ac.abort(),25000);
@@ -797,11 +800,11 @@ async function generateAI(t,prev){
  if(request!==aiRun||locked())return;
  controller=null;clearActions();waitDone();
  if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!blockedReply(result.text,rules)){
-  priorAI=result.text;originLabel('Gemini · AI 답변');bubble(result.text);note('Gemini · AI 답변은 틀릴 수 있어요.');
+  priorAI=result.text;originLabel('Gemini · AI 답변');bubble(result.text);note(care?'AI 답변은 틀릴 수 있어요. 심하거나 오래가면 진료를 받으세요.':'Gemini · AI 답변은 틀릴 수 있어요.');
   speak('ai',result.text);
  }else{
   const msg=result?.status==='limit'?'무료 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.':result?.status==='blocked'?'이 질문은 안전하게 답하기 어려워요.':'지금은 Gemini 응답을 받을 수 없어요. 기기 기능은 계속 쓸 수 있어요.';
-  reply(msg);if(result?.status==='blocked')mark('unsupported');note('기기 안내 · AI 답변 없음')
+  reply(care?Safety.text.CARE:msg);if(result?.status==='blocked')mark('unsupported');note('기기 안내 · AI 답변 없음')
  }
 }
 
@@ -862,24 +865,25 @@ function listen(){
 // 질문 종류(router.js)마다 답은 하나다
 const answers={
  erase:eraseAll,home,stop:()=>reply(cues.stop,'stop'),again:()=>{const f=mem.held;mem.held=null;f()},
- risk:()=>halt(),unsure:()=>halt('screening'),decline:()=>reply('운동은 시작하지 않을게요. 다른 도움이 필요하면 말씀해 주세요.'),
+ risk:(w,t)=>askAI(t,'',true),unsure:(w,t)=>askAI(t,'',true),decline:()=>reply('운동은 시작하지 않을게요. 다른 도움이 필요하면 말씀해 주세요.'),
  map:openMap,seated:()=>preview(seated),menu:w=>w.area==='wrist'?ask5(2):menuMoves(w.area),
  pick:w=>pick(w.limit,w.short),
- choose:w=>{
+ choose:(w,t)=>{
+  if(w.stuck&&autoAI)return askAI(t,'',true)
   want(w);reply(w.parts.length===2?w.parts.map(k=>Router.parts[k]).join(' · ')+' 중 한 곳씩 확인할게요. 어느 쪽부터 할까요?':'어느 부위인가요? 한 곳씩 확인할게요.')
   for(const k of w.parts)act(Router.parts[k],()=>{bubble(Router.parts[k],true);w.stuck?stuck(k):ask5(k)})
  },
- stuck:w=>stuck(w.part),body:w=>{want(w);ask5(w.part)},
+ stuck:(w,t)=>autoAI?askAI(t,'',true):stuck(w.part),body:w=>{want(w);ask5(w.part)},
  area:w=>{reply('이 부위는 문진이 아직 준비 중이에요. 대신 시연 동작을 볼 수 있어요.');mark('body');act(areaNames[w.area]+' 동작 보기',()=>menuMoves(w.area));act('몸 지도에서 고르기',openMap)},
  sore:()=>hist.last==null?pick():soreNow(()=>hist.avoid=hist.last),
  sleepAgain:()=>{mem.asked=true;reply('잔 시간을 다시 알려 주세요. 예를 들면 여섯 시간 반처럼요.')},
  fine:()=>{mem.tired=false;reply(mem.sleep!=null&&mem.sleep<420?'다행이에요. 그래도 오늘은 가볍게만 움직여요.':'다행이에요. 평소 하던 만큼만 움직여요.')},
  slept:w=>{mem.sleep=w.min;heard()},badSleep:heard,tired:()=>{mem.tired=true;heard()},
  walked:w=>reply(w.steps.toLocaleString('ko-KR')+'걸음 걸었군요.\n아직 평소 기록이 없어서 많고 적음은 비교하지 못해요.'),
- meal:()=>defer('meal'),food:()=>defer('food'),
- km:()=>{defer('km');act('오늘 달려도 돼?',()=>send('오늘 달려도 돼?'))},
- training:()=>{defer('training');act('오늘 달려도 돼?',()=>send('오늘 달려도 돼?'))},
- form:()=>defer('form','지금은 자세를 분석할 영상이나 동작 센서가 없어서 주법을 판단하기 어려워요.','unsupported'),
+ meal:(w,t)=>autoAI?askAI(t):defer('meal'),food:(w,t)=>autoAI?askAI(t):defer('food'),
+ km:(w,t)=>{if(autoAI)return askAI(t);defer('km');act('오늘 달려도 돼?',()=>send('오늘 달려도 돼?'))},
+ training:(w,t)=>{if(autoAI)return askAI(t);defer('training');act('오늘 달려도 돼?',()=>send('오늘 달려도 돼?'))},
+ form:(w,t)=>autoAI?askAI(t):defer('form','지금은 자세를 분석할 영상이나 동작 센서가 없어서 주법을 판단하기 어려워요.','unsupported'),
  progress:()=>defer('progress','비교할 두 기간의 기록이 이 화면에 연결되어 있지 않아요. 비슷한 코스의 기록이 필요해요.','unsupported'),
  pace:(w,t)=>{const a=pace(t);if(a)return reply(a);reply(cues.pace,'pace');act('10km · 50분 예시',()=>send('10km 50분 평균 페이스'))},
  engine:w=>answerEngine(w.kind),
@@ -900,13 +904,13 @@ async function send(t){
  const clean=t.normalize("NFKC").replace(/\s/g,"");
  document.body.classList.remove('welcome');$('tools').hidden=true;
  // 순서: 안전 판단 → 보류 확인 → 진행 중인 문진 → 질문 종류 하나 → 규칙 답변 → AI. 어떤 설정도 앞의 두 단계를 건너뛰지 않는다.
- if(found?.kinds.length){if(found.health)bubble(healthLine);return hold(found)}
+ if(hard(found))return hold(found)
  if(locked()){
   if(/^(기록삭제|전체초기화)[.!]?$/.test(clean))return eraseAll();
   if(/^(도움말|사용법|릴피사용법)[.!?]?$/.test(clean))$('info').onclick();
   return showHold()
  }
- if(found)return reply(healthLine);
+ if(found){stage=-1;activeZone=null;return askAI(t,prevReply,found.kinds.length>0)}
  await rulesReady;if(request!==aiRun||locked())return;
  const said=Router.answer(clean),m=mem,asked=m.asked,wait=m.wait,gated=m.gate;m.asked=false;m.wait=null;m.gate=null
  if(gated&&said)return gateAnswer(gated,said)
@@ -936,7 +940,7 @@ click('mic',()=>{
  try{r.start();$('mic').classList.add('record');note('듣고 있어요… 마이크를 다시 누르면 멈춰요.')}catch{r.onend();r.onerror()}
  })
 });
-click('info',()=>dialog('릴피 이용 안내','<p>대화, 문진 답변, 고른 부위, 불편 표시는 저장하지 않아요. 화면을 닫으면 사라져요.</p><p>성인을 위한 기능 시연이에요. 실제 질환의 진단이나 치료에는 사용할 수 없어요. 불편하면 바로 멈추세요.</p><p>컨디션 답변은 MR-1 엔진이 예시 기록을 분석한 결과예요. 실제 측정값이 아니에요. 동작과 문진은 기기에서 처리해요. 로그인 없이 동작 안내와 목표 페이스 계산을 이용할 수 있어요. 상단에서 Gemini를 켠 경우 기기에서 답하기 어려운 일반 습관·대화 질문은 Google 무료 Gemini API로 자동 전송해요. 후속 질문에는 직전 AI 답변을 함께 보낼 수 있어요. Google이 입력과 답변을 서비스 개선에 쓰거나 검토할 수 있으니 건강·개인·회사 정보를 입력하지 마세요. 건강, 증상, 약, 운동 질문과 컨디션 기록은 Gemini로 보내지 않아요. 상단 단추로 언제든 끌 수 있어요. 답하지 못한 질문의 종류는 피드백에서 보내기를 켠 경우에만 이 기기에 저장하고 개발자의 Drive로 보내요. 안전 안내가 나온 사실은 저장하거나 보내지 않아요. 기록 삭제를 누르면 이 기기에 남은 항목과 설정을 모두 지워요. 실제 개인정보는 입력하지 마세요.</p><p>동작 참고 · NHS inform</p><div id="sources"></div><p class="note">릴피의 한국어 고정 안내는 Supertonic 3 F2 합성 음성이에요. 음성 인식은 기기 및 서비스에 따라 다를 수 있어요.</p><a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener noreferrer">음성 모델</a> · <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">Gemini 약관</a>'));
+click('info',()=>dialog('릴피 이용 안내','<p>대화, 문진 답변, 고른 부위, 불편 표시는 저장하지 않아요. 화면을 닫으면 사라져요.</p><p>성인을 위한 기능 시연이에요. 실제 질환의 진단이나 치료에는 사용할 수 없어요. 불편하면 바로 멈추세요.</p><p>컨디션 답변은 MR-1 엔진이 예시 기록을 분석한 결과예요. 실제 측정값이 아니에요. 동작과 문진은 기기에서 처리해요. 로그인 없이 동작 안내와 목표 페이스 계산을 이용할 수 있어요. 상단에서 Gemini를 켠 경우 기기에서 답하기 어려운 건강·운동·일상 질문은 Google 무료 Gemini API로 자동 전송해요. 후속 질문에는 직전 AI 답변을 함께 보낼 수 있어요. Google이 입력과 답변을 서비스 개선에 쓰거나 검토할 수 있으니 건강·개인·회사 정보를 입력하지 마세요. 119나 109 안내가 필요한 말과 컨디션 기록은 Gemini로 보내지 않아요. 상단 단추로 언제든 끌 수 있어요. 답하지 못한 질문의 종류는 피드백에서 보내기를 켠 경우에만 이 기기에 저장하고 개발자의 Drive로 보내요. 안전 안내가 나온 사실은 저장하거나 보내지 않아요. 기록 삭제를 누르면 이 기기에 남은 항목과 설정을 모두 지워요. 실제 개인정보는 입력하지 마세요.</p><p>동작 참고 · NHS inform</p><div id="sources"></div><p class="note">릴피의 한국어 고정 안내는 Supertonic 3 F2 합성 음성이에요. 음성 인식은 기기 및 서비스에 따라 다를 수 있어요.</p><a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener noreferrer">음성 모델</a> · <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">Gemini 약관</a>'));
 $('info').addEventListener('click',()=>{if(engine){const v=document.createElement('p');v.className='note';v.textContent='MR-1 엔진 버전 '+engine.engine;$('body').append(v)}const base='https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/',arm=base+'arm-shoulder-and-hand-problems-and-conditions/';
  [base+'neck-and-back-problems-and-conditions/exercises-for-neck-problems',arm+'exercises-for-shoulder-problems',arm+'exercises-for-wrist-hand-and-finger-problems/','https://www.nhsinform.scot/healthy-living/preventing-falls/keeping-well/strength-and-balance-exercises'].forEach((url,i)=>{
  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noreferrer';a.textContent=['목','어깨','손목','발목'][i];$('sources').append(a,'　')})});
