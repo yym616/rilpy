@@ -376,6 +376,8 @@ V = Σ(xᵢ − x̄)²
 
 분석 코드는 `MR1.analyze({profile, rows, subject, asOf, feel, feedback, skip, outcomes})`로 호출한다. 결과에서 score·grade, signals·partial, action·reason·question, excluded·warnings·qualityUnknown을 함께 확인한다.
 
+feedback과 outcomes는 앱이 이미 나눠 전달했더라도 엔진 안에서 한 번 더 가른다. subject, source, date 중 하나라도 없거나 다르면 쓰지 않고, date가 분석일과 같거나 늦으면 쓰지 않는다. recordedOn이 있으면 이것도 분석일보다 앞서야 한다.
+
 analyze의 outcomes 배열에 subject, source, date, recordedOn, state(당시 code), action(당시 main), tired, done, helpful을 전달한다. 날짜는 YYYY-MM-DD, 마지막 세 값은 불리언이다. 앱이 과거 응답을 보관해 전달해야 한다. 지난 28일 중 분석일 전에 기록한 같은 사용자·기기의 같은 상태에 한해 날짜별 한 건을 사용한다. 도움 여부는 같은 행동을 실행한 경우만 집계한다. 각 5건부터 Beta(2,2) 사후평균으로 설명만 보완한다.
 
 ## 5. 실행과 검증
