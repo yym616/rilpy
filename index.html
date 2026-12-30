@@ -996,7 +996,7 @@ const bodyTalk=/컨디션|점수|회복|운동|스트레칭|동작|몸|근육|�
 const moveTalk=/컨디션|운동|스트레칭|동작|몸|근육|뻐근|뻣뻣|결려|뭉|자세|풀|체력|목(?!표|록|소리)|어깨|허리|골반|허벅지|무릎|종아리|발목|팔꿈치/
 const areaOf=t=>Object.entries({neck:/목(?!표|록|소리|적|요일)|고개/,shoulder:/어깨/,upper_back:/등(?=이|을|은|스|근|운|통|쪽|\s|$)/,lower_back:/허리/,pelvis_hip:/골반|엉덩이/,thigh:/허벅지/,knee:/무릎/,calf:/종아리/,ankle_foot:/발목/,elbow:/팔꿈치/}).find(([k,r])=>r.test(t.replace(/손목/g,'')))?.[0]
 function factsAI(t,previous){
- const c=cleanRilpy(t),day=engine&&(mem.engine||bodyTalk.test(c))?engine.samples[engineDay%engine.samples.length]:null,out=[]
+ const c=cleanRilpy(t),day=engine&&(mem.engine||bodyTalk.test(c)&&!knowledge(c))?engine.samples[engineDay%engine.samples.length]:null,out=[]
  if(day)out.push('가상 기록: '+day.label+', 컨디션 '+day.score+'점('+day.grade+'), '+Object.values(day.values).map(x=>x.name+' '+x.today+'(평소 '+x.usual+')').join(', ')+'. 권고: '+(day.ask?'피로를 먼저 물어보기':day.action))
  if(moveTalk.test(c)||mem.engine&&/그럼|뭐|추천|어떤|무슨/.test(c)){
   const area=areaOf(c),list=area?library.filter(m=>m.part.includes(area)).sort((a,b)=>Number(!!b.path)-Number(!!a.path)).slice(0,5):seated
@@ -1017,6 +1017,8 @@ async function askAI(t,previous){
 }
 // 컨디션이 낮은 날 강한 운동을 권하면 쓰지 않고 엔진 권고로 답한다
 const tooHard=(text,day)=>!!day&&day.score<70&&text.split(/(?<=[.!?])\s*/).some(x=>/고강도|강도 높|인터벌|전력|무거운 (중량|무게)|한계까지|스퍼트/.test(x)&&!/피|말|쉬|않|줄|미루|대신|다음/.test(x))
+// 답변에 실제 기록 값이 나올 때만 기록을 참고했다고 표시한다
+const usedDay=(text,day)=>!!day&&(/기록/.test(text)||[day.score+'점',...Object.values(day.values).map(v=>v.today)].some(x=>text.replace(/\s/g,'').includes(x.replace(/\s/g,''))))
 function moveButtons(question,answer){
  const flat=x=>x.replace(/\s/g,''),named=library.filter(m=>flat(answer).includes(flat(m.title))).slice(0,3)
  for(const m of named)act(m.title,()=>preview([m]),m.path?'withPhoto':'voiceOnly',m)
@@ -1039,7 +1041,7 @@ async function generateAI(t,prev,day){
  controller=null;clearActions();waitDone();
  if(result?.status==='ok'&&typeof result.text==='string'&&result.text.trim()&&result.text.length<=rules.maxReply&&!restrictedRilpy(result.text,rules)){
   if(tooHard(result.text,day)){originLabel('MR-1 엔진 · 가상 기록 ‘'+day.label+'’');return reply(day.action)}
-  priorAI=result.text;originLabel(day?'Gemini · AI 답변 · MR-1 가상 기록 참고':'Gemini · AI 답변');bubble(result.text);mem.said=result.text;note('Gemini · AI 답변은 틀릴 수 있어요.');
+  priorAI=result.text;originLabel(usedDay(result.text,day)?'Gemini · AI 답변 · MR-1 가상 기록 참고':'Gemini · AI 답변');bubble(result.text);mem.said=result.text;note('Gemini · AI 답변은 틀릴 수 있어요.');
   moveButtons(t,result.text);speak('ai',result.text);
  }else{
   const msg=result?.status==='limit'?'무료 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.':result?.status==='blocked'?'이 질문은 안전하게 답하기 어려워요.':'지금은 Gemini 응답을 받을 수 없어요. 기기 기능은 계속 쓸 수 있어요.';
