@@ -84,6 +84,7 @@ body:has(#coach:not([hidden])) .hero{display:none}
 #coach:has(#demoPic:not([hidden])) .timer{font-size:42px;line-height:1.15}
 #coach .warn{margin:8px auto}
 @media(max-height:660px){#demoPic{max-height:23dvh}#coach .row button{padding:7px}#coach .warn{font-size:12px}}
+.actions button.withPhoto{padding-left:53px;background-repeat:no-repeat;background-position:13px center;background-size:32px 32px;background-color:#fff}.actions button.voiceOnly{color:#6d6763;background:transparent;border:1px dashed #b9aea7;box-shadow:none}.actions button.voiceOnly::after{content:'음성만';margin-left:7px;padding:2px 7px;border-radius:99px;font-size:11px;color:#5b5551;background:#ebe5e1}
 .actions button.photoFirst{order:-1;color:white;background:#33221e}.poseCard{width:158px}.poseCard img{height:min(16dvh,140px)}#coach:has(#demoPic:not([hidden])) .row{gap:6px}nav #auto{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;min-height:42px;padding:0 51px 0 13px;border-radius:99px;color:#48474d;background:#ecebf0;border:1px solid #dedce0;font-size:14px;font-weight:750;white-space:nowrap}
 #auto:before,#auto:after{content:'';position:absolute;top:50%;transform:translateY(-50%);transition:all .16s}
 #auto:before{right:10px;width:33px;height:20px;background:#74757b;border-radius:20px}
@@ -481,9 +482,14 @@ function menuMoves(area){
  for(const [k,v] of Object.entries(areaNames))act(v,()=>menuMoves(k))
  return
  }
- const list=library.filter(x=>x.part.includes(area)).sort((a,b)=>Number(b.title===hist.liked)-Number(a.title===hist.liked)||Number(b.idx>=0)-Number(a.idx>=0)||Number(!!b.path)-Number(!!a.path))
+ const list=library.filter(x=>x.part.includes(area)).sort((a,b)=>Number(!!b.path)-Number(!!a.path)||Number(b.title===hist.liked)-Number(a.title===hist.liked)||Number(b.idx>=0)-Number(a.idx>=0))
  reply(areaNames[area]+' · 동작을 선택하세요.')
- list.forEach(m=>act(m.title,()=>preview([m])))
+ // 사진이 있는 동작은 작은 사진을, 없는 동작은 ‘음성만’을 버튼에 붙인다
+ list.forEach(m=>{
+  const b=act(m.title,()=>preview([m]),m.path?'withPhoto':'voiceOnly')
+  b.ariaLabel=m.title+(m.path?', 사진 있음':', 음성만')
+  if(m.path)b.style.backgroundImage='url("'+m.path+'")'
+ })
  act('다른 부위',()=>menuMoves())
 }
 function preview(list,again){
