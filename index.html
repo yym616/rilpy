@@ -120,8 +120,8 @@ const $=id=>document.getElementById(id),click=(id,f)=>$(id).onclick=f,txt=(id,t)
 const icon=d=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 $('mic').innerHTML=icon('M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v3M9 21h6');
 $('send').innerHTML=icon('M12 20V4m-7 7 7-7 7 7');
-const cues={"hi":"안녕! 나는 릴피야. 오늘은 어디부터 가볍게 풀어 볼까요?","check":"시작하기 전에, 지금 상태를 확인해 주세요.","ready":"편한 범위에서 천천히 따라 해요. 불편하면 바로 멈춰요.","left":"왼쪽 어깨 쪽으로, 살짝 기울여요.","right":"오른쪽 어깨 쪽으로, 살짝 기울여요.","front":"천천히 정면으로 돌아와요.","two":"둘.","one":"하나.","up":"날개뼈를 살짝 모으고, 팔을 천천히 올려요.","down":"팔을 천천히 내려요.","palm":"손바닥이 위를 보게, 천천히 돌려요.","back":"손바닥이 아래를 보게 돌려요.","footL":"왼발을 살짝 들고, 발끝을 몸 쪽으로 당겨요.","footR":"오른발을 살짝 들고, 발끝을 몸 쪽으로 당겨요.","away":"발끝을 천천히 앞쪽으로 밀어요.","rest":"편하게 내려놓고 쉬어요.","finish":"잘했어요! 잠시 쉬면서 몸이 어떤지 살펴봐요.","pause":"잠깐 멈출게요. 편한 자세로 돌아와요.","stop":"여기서 마칠게요. 불편하면 더 하지 마세요.","hold":"지금은 운동을 쉬고, 먼저 의료진에게 확인해 주세요.","neck":"목 옆을 가볍게 늘려 볼까요?","shoulder":"벽 앞에서 어깨를 천천히 움직여 봐요.","wrist":"손바닥을 부드럽게 뒤집어 볼까요?","ankle":"의자에 앉아 발목을 풀어 봐요.","help":"목, 어깨, 손목, 발목 중에서 하나를 골라 주세요.","again":"좋아요! 한 번 더 해볼게요.","wait":"지금은 잠깐 쉬어 가요."};
-Object.assign(cues,{"meal":"아직 개인 식단은 짜 드릴 수 없어요. 식사 기록과 알레르기, 목표를 함께 검토해야 해요.","km":"오늘 몇 킬로미터를 뛸지는 아직 정할 수 없어요. 최근에 달린 거리와 운동 강도를 함께 봐야 해요.","training":"개인별 러닝 훈련표는 아직 만들 수 없어요. 대신 목표 거리와 시간을 알려 주시면 평균 페이스를 계산해 드릴게요.","unclear":"조금만 더 알려 줄래요? 어떤 도움을 받고 싶으세요?","unsupported":"이 질문은 아직 답하기 어려워요. 아래에서 제가 도울 수 있는 일을 골라 주세요.","screening":"답이 확실하지 않다면 운동은 잠시 쉬어 가요.","motivate":"오늘도 여기까지 온 것만으로 충분히 잘했어요. 릴피가 응원할게요!","play":"주변에서 저와 같은 주황색 물건을 세 개 찾아볼까요?","food":"아직 영양소나 칼로리를 계산할 수 없어요. 음식 종류와 양을 확인할 자료가 필요해요.","pace":"목표 거리와 시간을 알려 주세요. 예를 들어 십 킬로미터에 오십 분처럼요."});
+const cues={"hi":"안녕! 나는 릴피야. 오늘은 어디부터 가볍게 풀어 볼까요?","check":"시작하기 전에, 지금 상태를 확인해 주세요.","ready":"편한 범위에서 천천히 따라 해요. 불편하면 바로 멈춰요.","left":"왼쪽 어깨 쪽으로, 살짝 기울여요.","right":"오른쪽 어깨 쪽으로, 살짝 기울여요.","front":"천천히 정면으로 돌아와요.","two":"둘.","one":"하나.","up":"날개뼈를 살짝 모으고, 팔을 천천히 올려요.","down":"팔을 천천히 내려요.","palm":"손바닥이 위를 보게, 천천히 돌려요.","back":"손바닥이 아래를 보게 돌려요.","footL":"왼발을 살짝 들고, 발끝을 몸 쪽으로 당겨요.","footR":"오른발을 살짝 들고, 발끝을 몸 쪽으로 당겨요.","away":"발끝을 천천히 앞쪽으로 밀어요.","rest":"편하게 내려놓고 쉬어요.","finish":"끝까지 해냈어요! 잠깐 쉬면서 몸이 어떤지 봐요.","pause":"잠깐 멈출게요. 편한 자세로 돌아와요.","stop":"여기서 마칠게요. 불편하면 더 하지 마세요.","hold":"지금은 운동을 쉬고, 먼저 의료진에게 확인해 주세요.","neck":"목 옆을 가볍게 늘려 볼까요?","shoulder":"벽 앞에서 어깨를 천천히 움직여 봐요.","wrist":"손바닥을 부드럽게 뒤집어 볼까요?","ankle":"의자에 앉아 발목을 풀어 봐요.","help":"목, 어깨, 손목, 발목 중에서 하나를 골라 주세요.","again":"한 번 더 해 볼게요.","wait":"지금은 잠깐 쉬어 가요."};
+Object.assign(cues,{"meal":"아직 개인 식단은 짜 드릴 수 없어요. 식사 기록과 알레르기, 목표를 함께 검토해야 해요.","km":"오늘 몇 킬로미터를 뛸지는 아직 정할 수 없어요. 최근에 달린 거리와 운동 강도를 함께 봐야 해요.","training":"개인별 러닝 훈련표는 아직 만들 수 없어요. 대신 목표 거리와 시간을 알려 주시면 평균 페이스를 계산해 드릴게요.","unclear":"조금만 더 알려 줄래요? 어떤 도움을 받고 싶으세요?","unsupported":"이 질문은 아직 답하기 어려워요. 아래에서 제가 도울 수 있는 일을 골라 주세요.","screening":"답이 확실하지 않다면 운동은 잠시 쉬어 가요.","motivate":"오늘은 작은 거 하나만 해 봐요. 릴피가 응원할게요!","play":"주변에서 저와 같은 주황색 물건을 세 개 찾아볼까요?","food":"아직 영양소나 칼로리를 계산할 수 없어요. 음식 종류와 양을 확인할 자료가 필요해요.","pace":"목표 거리와 시간을 알려 주세요. 예를 들어 십 킬로미터에 오십 분처럼요."});
 const zones=[
  ['neck','목이 뻐근해. 같이 풀어 줄래?','목 옆 기울이기','의자에 편히 앉아 어깨를 내리고 정면을 봐요. 손으로 머리를 당기지 않고, 좌우로 편한 만큼 기울여 2초만 머물러요.',['left','two','front','right','two','front']],
  ['shoulder','어깨를 가볍게 움직이고 싶어','벽 앞에서 팔 올리기','벽을 보고 서서 팔꿈치를 직각으로 굽혀 양쪽 아래팔을 벽에 나란히 대요. 엄지는 벽 바깥을 향하게 해요. 편한 범위에서만 움직여요.',['up','down']],
@@ -161,10 +161,10 @@ const voiceLines={
 let voiceMode='natural',lastLine='',lastTime=-10000,paceEstimate=5.1
 try{voiceMode=localStorage.getItem('rilpy.speech')==='calm'?'calm':'natural'}catch{}
 function coachLine(m,slot,remaining){
- const i=library.indexOf(m),p=voiceLines[i+':'+(slot+1)]||(slot<0?m.start:m.steps[slot])
- if(slot<0&&m.idx===0)return '허리를 편하게 세우고, 앞을 봐 주세요.'
- if(m.idx===0&&slot===0)return '턱을 살짝만 뒤로 당겨 볼게요.'
- if(m.idx===0&&slot===1)return '정수리가 위로 길어진다고 느껴 보세요.'
+ const i=library.indexOf(m),p=(voiceLines[i+':'+(slot+1)]||(slot<0?m.start:m.steps[slot])).replace('바닥을 고르게 누르며','바닥을 같은 힘으로 누르며').replace('는 느낌을 확인해요','는 걸 느껴 봐요').replace('느낌을 확인하고','느낌이 들면')
+ if(slot<0&&m.idx===0)return '허리 편하게 세우고 앞을 봐요.'
+ if(m.idx===0&&slot===0)return '턱을 살짝만 뒤로 당겨요.'
+ if(m.idx===0&&slot===1)return '정수리를 위로 쭉 세워 봐요.'
  if(m.idx===0&&slot===2)return '천천히 제자리로 돌아와요.'
  if(remaining<=5&&p.replace(/\s/g,'').length<12)return '오 초 남았어요. '+p
  return p
@@ -179,7 +179,7 @@ function hearSample(mode){
  voiceMode=mode;try{localStorage.setItem('rilpy.speech',mode)}catch{}
  muted=false;$('voiceOn').checked=true;soundIcon()
  for(const id of ['calm','natural'])$(id).ariaPressed=String(id===mode)
- voiceDemo('등을 편하게 세우고, 앞을 봐 주세요. 턱은 살짝만 뒤로 당겨 볼게요.',9,true)
+ voiceDemo('허리 편하게 세우고 앞을 봐요. 턱은 살짝만 뒤로 당겨요.',9,true)
 }
 let rilpyVoice=null
 function findVoice(){
@@ -190,10 +190,14 @@ function findVoice(){
 }
 findVoice()
 window.speechSynthesis?.addEventListener?.('voiceschanged',findVoice)
+let urgent=null,nextLine=null
 function speak(name,msg,url,budget){
- cancelVoice();if(muted)return
+ const safe=name==='hold'||/119|의료진/.test(msg||'')
+ if(urgent===seq&&!safe&&!muted){if(!budget)nextLine=[name,msg];return}
+ cancelVoice();nextLine=null;if(muted)return
+ if(safe)urgent=seq
  const token=seq,synth=window.speechSynthesis
- const done=()=>{if(token===seq)$('pet').classList.remove('talk')}
+ const done=()=>{if(token!==seq)return;$('pet').classList.remove('talk');urgent=null;const n=nextLine;nextLine=null;if(n)speak(...n)}
  const unavailable=()=>{
   if(token!==seq)return
   done()
@@ -202,7 +206,7 @@ function speak(name,msg,url,budget){
  }
  const backup=()=>{
   if(token!==seq)return
-  if(!name||!cues[name])return unavailable()
+  if(!name||!cues[name]||['finish','again','motivate'].includes(name))return unavailable()
   audio.src='voice/'+name+'.mp3';audio.onended=done;audio.play().catch(unavailable)
  }
  const text=msg||cues[name]
@@ -225,14 +229,16 @@ function speak(name,msg,url,budget){
    u.rate=Math.min(1.12,Math.max(voiceMode==='calm'?.88:.98,budget?size/(paceEstimate*Math.max(1,budget-.25)):0))
    let started
    const asked=performance.now()
+   let closed=false
+   const guard=setTimeout(()=>{if(closed||token!==seq)return;closed=true;synth.cancel();if(started==null)return i?unavailable():backup();i+1===chunks.length?done():part(i+1)},size/(4.5*u.rate)*1000+3000)
    u.onstart=()=>{started=performance.now();if(token===seq&&budget){const n=$(run?.demo?'speechHint':'sampleNote');if(n)n.textContent=''}}
-   u.onend=()=>{if(token!==seq)return
+   u.onend=()=>{if(closed)return;closed=true;clearTimeout(guard);if(token!==seq)return
     if(started==null&&performance.now()-asked<150&&size>1)return i?unavailable():backup()
     if(started!=null&&budget){const sec=(performance.now()-started)/1000
      if(sec>1&&sec<15)paceEstimate=.8*paceEstimate+.2*Math.max(3,Math.min(8,size/sec/u.rate))}
     if(i+1===chunks.length)return done()
     setTimeout(()=>part(i+1),voiceMode==='calm'?240:130)}
-   u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))unavailable()}
+   u.onerror=e=>{if(closed)return;closed=true;clearTimeout(guard);if(['canceled','interrupted'].includes(e.error))done();else unavailable()}
    try{synth.speak(u)}catch{unavailable()}
   }
   part(0)
@@ -397,19 +403,19 @@ if(activeZone&&stage>=0){
  if(/^(다시시작|아까그거|그부위로|이전동작|한번더)$/.test(s)&&i!=null){ask5(i);return true}
  if(!parts.length&&/^(아까|전처럼|그쪽|거기|방금).{0,8}(풀어|해줘|다시|할래)/.test(s)&&i!=null){ask5(i);return true}
  if(!activeZone&&!parts.length&&/^(어제|지난번|전).{0,7}(했던거|하던거|운동|동작)/.test(s)&&hist.last!=null){ask5(hist.last);return true}
- if(m.stress&&/몸도?무거|피곤|지쳤/.test(s))return say('스트레스와 피로가 겹쳤군요. 먼저 쉬면서 이야기해 볼까요?')
- if(/지인이|가족이|친구가|동생이|엄마가|동료가|뜻이|무슨뜻|정의가|란뭐|농담|우울하지않|안우울|불안하지않/.test(s)&&/우울|불안|외롭|외로|속상|화나|스트레스|농담/.test(s))return say('누구의 상황인지, 어떤 정보가 필요한지 조금 더 알려 주세요.')
+ if(m.stress&&/몸도?무거|피곤|지쳤/.test(s))return say('스트레스에 피로까지 겹쳤네요. 좀 쉬면서 얘기할까요?')
+ if(/지인이|가족이|친구가|동생이|엄마가|동료가|뜻이|무슨뜻|정의가|란뭐|농담|우울하지않|안우울|불안하지않/.test(s)&&/우울|불안|외롭|외로|속상|화나|스트레스|농담/.test(s))return say('누구 얘기인지, 뭐가 궁금한지 조금만 더 알려 줘요.')
  if(/^(안?녕|안뇽|ㅎㅇ|하이)$/i.test(s))return say('반가워요! 무슨 이야기부터 해볼까요?')
- if(/(불안|스트레스|우울|분노).{0,6}(뭐야|의미|설명|정의|알려줘)/.test(s))return say('일반 정보가 궁금하시군요. 개인 상태는 판단하지 않아요. 어떤 상황에서 본 표현인가요?')
- if(!parts.length&&!activeZone&&/진짜좋겠네|참좋네.*(망|야근)|신난다.*야근|최고네.*망/.test(s))return say('반어적으로 하신 말인가요? 기분을 짐작하기보다 직접 듣고 싶어요.')
+ if(/(불안|스트레스|우울|분노).{0,6}(뭐야|의미|설명|정의|알려줘)/.test(s))return say('뜻이 궁금한 거죠? 어디서 본 말인지 알려 줘요. 개인 상태는 판단하지 않아요.')
+ if(!parts.length&&!activeZone&&/진짜좋겠네|참좋네.*(망|야근)|신난다.*야근|최고네.*망/.test(s))return say('혹시 반대로 말한 거예요? 진짜 기분은 어때요?')
  if(!parts.length&&!activeZone&&/신나|즐거워|행복해|기분좋|기분이좋/.test(s)&&!/않|아니|농담|친구|영화/.test(s)){m.feel='기쁨';m.n=0;return say('기분 좋은 일이 있었나 봐요. 어떤 순간이었어요?')}
  if(m.feel&&/들어|위로|방법|해결|조언|그냥|그래서|맞아/.test(s)){
-  return say(/방법|해결|조언/.test(s)?'지금 바꿀 수 있는 일 한 가지부터 골라 볼까요?':++m.n%2?'조언은 잠시 내려놓고 들을게요. 더 얘기해 주세요.':'그때 가장 마음에 남았던 일은 뭐였어요?')}
+  return say(/방법|해결|조언/.test(s)?'지금 바꿀 수 있는 일 한 가지부터 골라 볼까요?':++m.n%2?'조언 말고 듣기만 할게요. 더 얘기해 줘요.':'그중에 뭐가 제일 기억나요? 편하게 얘기해 줘요.')}
  const feels=['불안|초조|걱정','우울|침울','스트레스|버겁','화나|화가|짜증|열받|빡쳐','외로|외롭|쓸쓸','해냈|뿌듯|성공했','지치|지쳤|피곤|피로','좋겠다진짜|참잘됐다.*망|좋네.*망']
  const f=feels.findIndex(r=>new RegExp(r).test(s))
  if(f>=0&&!/외로운게아니|안불안|안힘들|기분탓|드라마|친구|사람이|제목|뉴스|뜻|번역|영화|노래|기사|않|농담|사전|아니|프로그램|스트레스볼|없어|해소/.test(s)&&!parts.length&&!symptoms.test(s.replace(/너무/g,''))&&!/시간|걸음|수면|잠|보걸|어떻게풀|운동/.test(s)){
   m.feel=['불안','우울','스트레스','화','외로움','성취감','피로','속상함'][f];m.n=(m.n||0)+1
-  reply((/진짜|너무|엄청/.test(s)?'많이 ':'')+m.feel+'에 관한 이야기군요. '+(f===5?'해낸 걸 축하해요! 어떤 순간이 제일 좋았나요?':/방법|해결/.test(s)?'가장 작은 일부터 정리해 볼까요?':m.n%2?'어떤 일이 있었는지 들어볼게요.':'지금은 위로와 해결책 중 어느 쪽이 좋으세요?'))
+  reply(['불안하면 마음이 바쁘죠. ','우울한 날이네요. ','스트레스 받을 만하네요. ','화날 만하네요. ','혼자라 외로웠나 봐요. ','뿌듯하겠어요! ','많이 지쳤나 봐요. ','속상했겠어요. '][f]+(f===5?'언제가 제일 좋았어요?':/방법|해결/.test(s)?'가장 작은 일부터 정리해 볼까요?':m.n%2?'무슨 일이 있었어요?':'그냥 들어 줄까요, 방법을 같이 찾아볼까요?'))
   act('조금 더 이야기할래',()=>send('그냥 들어줘'));act('방법 찾기',()=>send('해결 방법'));return true}
  return false
 }
@@ -550,21 +556,21 @@ function dialog4(s){
  const personal=/나도|나만|나한테|나는|내가|요즘|요새|오늘|어제|자꾸|계속|너무|진짜|괜히|왠지|솔직히|내맘|내마음|마음|기분|싶어|힘들|버겁|답답|울컥|한숨|신경쓰|지친|지쳐/.test(s);
  const negated=/외로운게아니|외롭지않|긴장한게아니|속상한게아니|슬픈게아니|(?:안|별로안|더는안)(?:우울|불안|슬프|외롭|힘들|속상|긴장|무섭)|(?:걱정|불안|우울|스트레스|긴장|무기력|외로움)(?:은|이|도|감이)?(?:이제)?(?:없|사라|풀렸|아니)|(?:우울|불안|슬프|외롭|힘들|속상|긴장|무섭|걱정).{0,4}(?:않|아니)/.test(s);
  if(/뜻|뜻이뭐|번역|사전|영어로|영화|드라마|노래|가사|테스트|프로그램|발표자료|보고서|기사|책추천|소설|소프트웨어|스트레스볼|감사원|감사보고|감사팀|감사기간|친구가우울|동생이불안|기분탓/.test(s)){
-  reply('정보를 찾고 계신가요? 지금 본인의 상태를 이야기하려는 경우에는 어떤 점이 불편한지 알려 주세요.');return true
+  reply('뜻이 궁금한 거예요? 본인 얘기라면 어디가 불편한지 알려 줘요.');return true
  }
- if(negated){reply('지금은 그런 느낌이 아니라는 말씀이군요. 지금 기분을 어떻게 표현하고 싶으세요?');return true}
+ if(negated){reply('그런 건 아니군요. 그럼 지금은 어떤 기분이에요?');return true}
  if(/잠|수면|졸려|피로|피곤|잤|걸음수|[0-9]보/.test(s)&&!/불안|걱정|속상|우울|외로|괴롭/.test(s))return false;
  if(/기분이?(너무|정말|완전|참|진짜|엄청)?좋|기분최고|행복|뿌듯|신나|해냈|기뻐|기쁘|설레|후련|홀가분|잘풀렸|성취감|기분이?풀|살맛|잘됐/.test(s)&&!/않|아니|안좋|싶은데|싶어|못해|않아/.test(s)){
-  reply('좋은 일이 있었나 봐요! 어떤 순간이 가장 기억에 남아요?');return true
+  reply('좋은 일이 있었나 봐요! 뭐가 제일 기억나요?');return true
  }
  if(/뒤처|뒤쳐|소외|떨려|떨리네|공감해|위축|부담돼|기죽|억울|답답해|힘들|갑갑|짜증|화가나|화났|화나|막막|답답|서럽|서운|울컥|울고|울것|한숨|눈치|두렵|무섭|겁나|긴장|외롭|외로|허전|공허|답이없|버거|벅차|신경쓰|신경이쓰|지쳐|지친|기운이없|의욕|아무것도하고|괴로|괴롭|우울|불안|속상|마음이무거|걱정|스트레스|좌절|자책|슬퍼|슬프|미안해|후회|위로|초조|무기력|울적|눈물|기분이(안|가라|별로)/.test(s)||
   (personal&&intent.id===2&&intent.p>.92&&/마음|기분|속이|힘든|괴로|울고|울것|쳐져|축처|처지|침울|허무|속이상|멘탈/.test(s))){
-  const question=/위로|들어줘|들어줄/.test(s)?'해결책부터 꺼내지 않고 들어볼게요. 어떤 일이 있었나요?':
-    /불안|걱정|긴장|초조|겁나|무섭/.test(s)?'지금 제일 마음에 걸리는 게 무엇인지 하나씩 이야기해 볼까요?':
-    /화가|짜증|억울|화나/.test(s)?'어떤 순간에 가장 속상했는지 들어볼게요.':
-    intent.id===2&&intent.p>.78?'마음이 무거웠겠어요. 제일 힘들었던 순간부터 들어볼게요.':'지금 어떤 기분인지 조금 더 들려주실래요?';
+  const question=/위로|들어줘|들어줄/.test(s)?'그냥 들을게요. 무슨 일이 있었어요?':
+    /불안|걱정|긴장|초조|겁나|무섭/.test(s)?'지금 뭐가 제일 걱정돼요? 하나씩 얘기해 봐요.':
+    /화가|짜증|억울|화나/.test(s)?'뭐 때문에 화가 났어요? 들어 볼게요.':
+    intent.id===2&&intent.p>.78?'많이 힘들었겠어요. 뭐가 제일 힘들었어요?':'지금 기분이 어떤지 조금 더 얘기해 줄래요?';
   reply(question);
-  act('조금 더 이야기할래',()=>reply('지금 마음에 남는 장면을 말씀해 주세요. 이름과 연락처는 빼 주세요.'));
+  act('조금 더 이야기할래',()=>reply('제일 생각나는 일부터 얘기해 줘요. 이름이랑 연락처는 빼고요.'));
   act('여기서 마칠래',()=>reply('알겠어요. 언제든 다시 이야기해요.'));return true
  }
  if(/방가|반갑|잘지내|뭐하니|뭐하고있|좋은아침|잘부탁|헬로|하이루|고맙|고마웠|고마웡|수고했|잘자요|잘가요/.test(s)||intent.id===1&&intent.p>.85&&s.length<18&&/릴피|안뇽|안녕|고마|감사|인사/.test(s)){
@@ -589,7 +595,7 @@ function score3(s){
 function route3(s){
  rounds3=2;
  if(/어눌|말이꼬|말이잘안|한쪽이처|파래|푸르스름|창백|하얘|새하얗|숨(이)?차|호흡이힘|의식을|딛지못|실을수가없|못움직|시야.{0,2}흐|저릿|저려|저림|힘이?빠|가슴.{0,3}(조이|조여|답답)|열이나|고열|찌릿|통증|다친|죽고싶|자해|극단적선택/.test(s)){halt();return true}
- if(/자고.{0,6}개운하지않|개운하지않/.test(s)&&!/목|어깨|고개|승모|견갑|경추|족관절|복숭아/.test(s)){reply("수면 후에도 피로가 남았군요. 몇 시간 잤는지 알려 주세요.");return true}
+ if(/자고.{0,6}개운하지않|개운하지않/.test(s)&&!/목|어깨|고개|승모|견갑|경추|족관절|복숭아/.test(s)){reply("자고 일어나도 피로가 안 풀렸네요. 몇 시간 잤어요?");return true}
  if(/테스트프로그램|번역|양말|어깨패드|시계|목도리|보호대|스트랩|운동안할|하기싫|하지않|하지마|하지말|안할래|아니야|아닙니다|아니에요|않아요|뻐근하지않아$/.test(s)){
   reply('운동은 시작하지 않을게요. 다른 도움이 필요하면 말씀해 주세요.');return true
  }
@@ -597,7 +603,7 @@ function route3(s){
  if(demo){
   const x=+demo[2], [q1,m,q3]=demo[1]==='팔꿈치'?refs3.arm:refs3.leg;
   if(x>180){reply('입력한 각도 변화 값을 다시 확인해 주세요.');return true}
-  reply('동작 기록 · '+demo[1]+' 변화폭 '+x+'도\nAI Hub 운동 좌표에서 계산한 2D 변화폭의 가운데 50%는 '+q1+'~'+q3+'도예요. 입력값은 그 구간 '+(x<q1?'아래':x>q3?'위':'안')+'에 있어요. 동작과 촬영 방향이 섞인 표본이어서 자세 교정이나 운동 목표에 쓸 수 없어요.');return true
+  reply('동작 기록 · '+demo[1]+' 변화폭 '+x+'도\nAI Hub 운동 좌표에서 계산한 2D 변화폭의 가운데 50%는 '+q1+'~'+q3+'도예요. 입력값은 그 구간 '+(x<q1?'아래':x>q3?'위':'안')+'에 있어요. 여러 동작과 촬영 방향이 섞인 자료라 자세 교정이나 운동 목표에 쓸 수 없어요.');return true
  }
  if(/^(운동자세|동작기록|자세분석)(확인|방법|예시|해줘)?[?]?$/.test(s)){
   reply('카메라 분석은 지원하지 않아요. 이미 측정한 영상의 양쪽 관절별 최대·최소 각도 차이를 평균해 입력할 수 있어요. 예시 값은 실제 측정값이 아니에요.');
@@ -625,8 +631,8 @@ function route3(s){
  if(/무릎|골반|허리|종아리|팔꿈치|목표|목소리/.test(s))return false;
  if(dialog4(s))return true;
  if(/불안|초조|속상|우울|울적|스트레스|외롭|외로|눈물|위로|기분이(안|가라|별로)|마음이|걱정|무기력|긴장돼|슬퍼|슬프/.test(s)){
-  reply(talk===2?'마음이 무거웠겠어요. 지금 가장 힘든 일이 뭔지 들어볼게요.':'그런 기분이 들었군요. 어떤 일이 있었는지 말하고 싶으세요?');
-  act('조금 더 이야기할래',()=>reply('지금 마음에 남는 순간 하나부터 말씀해 주세요. 이름이나 연락처는 빼 주세요.'));
+  reply(talk===2?'많이 힘들었겠어요. 지금 뭐가 제일 힘들어요?':'그랬군요. 무슨 일이 있었어요?');
+  act('조금 더 이야기할래',()=>reply('제일 생각나는 일부터 얘기해 줘요. 이름이랑 연락처는 빼고요.'));
   act('여기서 마칠래',()=>reply('알겠어요. 언제든 다시 이야기해요.'));return true
  }
  const steps=s.replace(/(\d),(?=\d{3}보)/g,"$1").match(/(\d{1,6})보(?!고|다|이)/),hours=s.match(/(\d{1,2})시간(?:(\d{1,2})분)?/);
@@ -746,7 +752,7 @@ function next(){
  if(++run.i>=run.steps.length){end(true);return}
  const [k,n]=run.steps[run.i];run.last=n;run.t=performance.now();run.tick=run.t;
  txt('step',run.z[2]+' · '+(run.i===0?'준비':(run.i<=run.z[4].length?'1':'2')+' / '+rounds3+'회'));
- txt('cue',k==='two'?'편하게 유지해요':cues[k]);txt('timer',n);$('bar').value=run.progress;speak(k)
+ txt('cue',k==='two'?'이 자세로 잠깐 있어요':cues[k]);txt('timer',n);$('bar').value=run.progress;speak(k)
 }
 function tick(){
  if(!run||run.paused)return;if(run.demo)return demoTick();
