@@ -137,7 +137,7 @@ let muted=false,run=null,clock,seq=0,record,activeZone=null,stage=-1,audio=new A
 const note=t=>txt('status',t);
 function dialog(title,content){txt('title',title);$('body').innerHTML=content;if(!$('modal').open)$('modal').showModal()}
 click('close',()=>{cancelVoice();$('modal').close()});$('modal').onclose=()=>$('body').replaceChildren();
-function cancelVoice(){seq++;audio.pause();audio.removeAttribute('src');$('pet').classList.remove('talk')}
+function cancelVoice(){seq++;window.speechSynthesis?.cancel();audio.pause();audio.removeAttribute('src');$('pet').classList.remove('talk')}
 const voiceLines={
  '0:2':'숨을 내쉬며 어깨를 내려요. 고개는 편한 만큼만 옆으로.',
  '2:1':'왼손은 오른쪽 허벅지에. 몸은 왼쪽으로 기울여요.',
@@ -186,7 +186,41 @@ let lines={}
 const linesReady=(async()=>{try{const r=await fetch('voice/lines.json',{cache:'no-cache',credentials:'same-origin'});if(r.ok)lines=await r.json()}catch{}})()
 const cleanLine=t=>t.replace(/https?:\/\/\S+/g,'링크').replace(/[*#_~\x60]/g,'').replace(/^\d\/\d\s+/,'').split(/(?<=[.!?])\s+|\n+/).map(x=>x.replace(/\s+/g,' ').replace(/^[ ·]+|[ ·]+$/g,'')).filter(Boolean)
 let urgent=null,nextLine=null
-// Gemini 답변은 목소리 프로그램이 켜진 PC에서만 읽는다. ?voice=pc로 켜고 ?voice=off로 끈다. 그 밖에는 글로만 보여 준다.
+// 목소리는 둘로 나눈다. 릴피: 미리 녹음한 목소리, Gemini 답변: 기기의 한국어 목소리.
+let deviceVoice=null
+function findVoice(){
+ const ko=(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^ko/i.test(v.lang)&&v.localService)
+ if(!ko.includes(deviceVoice))deviceVoice=ko.find(v=>/natural|premium|enhanced|고급/i.test(v.name))||ko[0]||null
+ return deviceVoice
+}
+findVoice();window.speechSynthesis?.addEventListener?.('voiceschanged',findVoice)
+// 소리가 나지 않으면 none을 부른다
+function readDevice(parts,token,done,none){
+ const synth=window.speechSynthesis
+ const begin=()=>{
+  if(token!==seq)return
+  const voice=findVoice();if(!voice)return none()
+  $('pet').classList.add('talk')
+  const part=i=>{
+   if(token!==seq)return;if(i===parts.length)return done()
+   const u=new SpeechSynthesisUtterance(parts[i]),size=parts[i].replace(/\s/g,'').length,asked=performance.now()
+   u.voice=voice;u.lang='ko-KR';u.pitch=voiceMode==='calm'?.97:1.02;u.rate=voiceMode==='calm'?.88:.98
+   let started=false,closed=false
+   const next=ok=>{if(closed)return;closed=true;clearTimeout(guard);if(token!==seq)return
+    if(!ok)return i?done():none()
+    setTimeout(()=>part(i+1),i+1<parts.length?(voiceMode==='calm'?240:130):0)}
+   const guard=setTimeout(()=>{const ok=started;next(ok);if(token===seq)synth.cancel()},size/(4.5*u.rate)*1000+3000)
+   u.onstart=()=>started=true
+   u.onend=()=>next(started||performance.now()-asked>150)
+   u.onerror=()=>next(false)
+   try{synth.speak(u)}catch{next(false)}
+  }
+  part(0)
+ }
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined')return none()
+ if(findVoice())begin();else setTimeout(begin,380)
+}
+// 나중에 할 통일용 연결: 목소리 프로그램이 켜진 PC에서 ?voice=pc로 켜고 ?voice=off로 끈다.
 let voiceURL=''
 try{
  const v=new URLSearchParams(location.search).get('voice')
@@ -227,7 +261,8 @@ function speak(name,msg,url,budget){
    const made=cleanLine(msg).map(x=>lines[x]?['voice/s/'+lines[x][0]+'.mp3',0]:makeVoice(x));made.forEach(x=>x.catch?.(()=>{}))
    return play(made)
   }
-  let list=name==='screen'||name==='ai'?[]:cleanLine(msg).map(x=>lines[x]).filter(Boolean)
+  if(name==='ai')return readDevice(cleanLine(msg),token,done,()=>{urgent=null;speak('screen')})
+  let list=name==='screen'?[]:cleanLine(msg).map(x=>lines[x]).filter(Boolean)
   if(!list.length)list=[lines['답은 화면에 적어 뒀어요.']].filter(Boolean)
   if(list.length)play(list.map(x=>['voice/s/'+x[0]+'.mp3',x[1]]));else done()
  })
@@ -235,7 +270,7 @@ function speak(name,msg,url,budget){
 function soundIcon(){$('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z'+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14'))}
 soundIcon();
 click('sound',()=>{if(run){muted=!muted;cancelVoice();soundIcon();if(!muted&&run.demo&&!run.paused){lastLine='';run.key='';renderDemo()}return}
- dialog('릴피 목소리','<label><input type="checkbox" id="voiceOn"> 소리 켜기</label><div class="row space"><button id="natural">자연스럽게</button><button id="calm">차분하게</button></div><small id="sampleNote" role="status"></small><p class="note space">'+(voiceURL?'Gemini 답변은 이 PC에서 목소리로 만들어요.':'Gemini 답변은 글로 보여 드려요.')+'</p><button class="space" id="listen">인사 들어보기</button>');
+ dialog('릴피 목소리','<label><input type="checkbox" id="voiceOn"> 소리 켜기</label><div class="row space"><button id="natural">자연스럽게</button><button id="calm">차분하게</button></div><small id="sampleNote" role="status"></small><p class="note space">'+(voiceURL?'Gemini 답변은 이 PC에서 목소리로 만들어요.':'Gemini 답변은 기기 목소리로 읽어요.')+'</p><button class="space" id="listen">인사 들어보기</button>');
  $('voiceOn').checked=!muted;$('voiceOn').onchange=e=>{muted=!e.target.checked;soundIcon();cancelVoice()};
  for(const id of ['calm','natural']){$(id).ariaPressed=String(id===voiceMode);click(id,()=>hearSample(id))}
  click('listen',()=>{muted=false;$('voiceOn').checked=true;soundIcon();speak('hi')})});
