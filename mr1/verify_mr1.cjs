@@ -41,6 +41,30 @@ assert.equal(engine.analyze(payload).score,82);
  for(const patch of [{source:'other'},{subject:'other'},{recordedOn:payload.asOf},{state:'other'}])assert.equal(test(events.map(e=>({...e,...patch}))).count,0);
  assert.equal(test(events.map(e=>({...e,done:false}))).help,null)
 }
+// 다른 사람, 다른 기기, 분석일과 그 뒤, 주인 없는 평점과 실행 결과는 넣어도 결과가 완전히 같아야 한다
+{
+ const target=process.env.MR1_ENGINE?require(process.env.MR1_ENGINE):engine,json=x=>JSON.stringify(x);
+ const own={subject:payload.subject,source:payload.profile.source},names=['휴식','산책','수면','운동 조절','유지','기록 확인'];
+ const strangers={'다른 사용자':{subject:'V'},'다른 기기':{source:'band-B'},'분석일 당일':{date:payload.asOf},'분석일 뒤':{date:'2026-12-29'},'사용자 없음':{subject:undefined},'기기 없음':{source:null},'날짜 없음':{date:''},'없는 날짜':{date:'2026-02-31'},'당일에 적은 지난 평점':{recordedOn:payload.asOf}};
+ let runs=0,changed=0,used=0;const kinds=new Set();
+ for(const minutes of [280,330,400,440,480,540])for(const hr of [54,58,60,64,68,74])for(const v of [.03,.04,.05,.06,null])for(const count of [1500,4100])for(const feel of [{},{fatigue:'높음'}]){
+  const input=structuredClone(payload);input.feel=feel;input.rows.forEach((d,i)=>{d.hr+=[0,1,-1,2,0,-2,1][i%7];d.v+=[0,.002,-.002][i%3];d.count+=i%7*150});
+  Object.assign(input.rows.at(-1),{seconds:minutes*60,hr,v,count});
+  const before=json(target.analyze(input)),state=target.analyze(input).state.code;
+  const feedback=['2026-12-20','2026-12-21','2026-12-22'].flatMap(date=>names.map(action=>({...own,date,action,rating:1,done:true,time:'저녁',match:false})));
+  const outcomes=payload.rows.slice(0,8).flatMap(({date})=>names.map(action=>({...own,date,recordedOn:date,state,action,done:true,tired:true,helpful:false})));
+  for(const [name,patch] of Object.entries(strangers)){
+   runs++;const mix=a=>a.map(e=>({...e,...patch}));
+   let after;try{after=json(target.analyze({...input,feedback:mix(feedback),outcomes:mix(outcomes)}))}catch(e){after='오류 '+e.message}
+   if(after!==before){changed++;kinds.add(name)}
+  }
+  if(json(target.analyze({...input,feedback}))!==before)used++;
+ }
+ console.log('남의 평점과 결과를 넣은 시험 '+runs+'번 중 달라진 경우 '+changed+'번'+(changed?' ('+[...kinds].join(', ')+')':'')+', 본인 평점이 반영된 경우 '+used+'번');
+ assert.equal(changed,0);assert(used>0,'본인의 지난 평점은 계속 쓴다');
+ for(let i=0,first=json(engine.analyze(payload));i<100;i++)assert.equal(json(engine.analyze(payload)),first);
+ assert.equal(json(engine.analyze({...payload,feedback:null,outcomes:[null,{}]})),json(engine.analyze(payload)));
+}
 assert.equal(engine.analyze(payload).lite,null);
 const liteExample=run(a=>delete a.profile.signals.hrv);
 assert.equal(liteExample.score,null);
