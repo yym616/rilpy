@@ -1043,8 +1043,8 @@ function sourceLink(source){
 }
 async function generateAI(t,prev,day){
  const request=++aiRun;controller=new AbortController();
- const ac=controller,timer=setTimeout(()=>ac.abort(),25000);
- clearActions();waitDone();waiting=bubble('···');waiting.className='line wait';note('Gemini에 물어보는 중이에요…');
+ const ac=controller,timer=setTimeout(()=>ac.abort(),45000);
+ clearActions();waitDone();waiting=bubble('···');waiting.className='line wait';note(sourceRilpy(t,rules)?'공식 건강 페이지를 읽는 중이에요. 20초쯤 걸릴 수 있어요.':'Gemini에 물어보는 중이에요…');
  act('답변 취소',()=>{cancelAI();waitDone();note('응답 대기를 취소했어요.')});
  let result;
  try{
