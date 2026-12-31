@@ -11,7 +11,8 @@
    ├─ 119·109가 필요한 표현   → 가장 먼저 멈추고 전화 안내 (AI로 보내지 않음)
    ├─ 컨디션·수면·심박·달리기  → MR-1 엔진 결과를 쉬운 말로 설명
    ├─ 스트레칭·페이스 계산    → 기기 안의 규칙
-   └─ 건강·운동·일상 질문     → 이용자가 켰을 때만 Gemini (시험 중)
+   ├─ 감지된 건강 질문        → 기기 안에서 근거와 주의사항을 안내
+   └─ 일부 운동·일상 질문     → 이용자가 켰을 때만 Gemini (시험 중)
 ```
 
 규칙으로 풀 수 있는 질문에는 LLM을 쓰지 않아 토큰을 아낍니다.
@@ -30,6 +31,10 @@
 | [mr1/gemini-server/Code.gs](mr1/gemini-server/Code.gs) | Gemini 호출 서버 |
 | [safety.js](safety.js) | 안전 판단과 보류. 모든 답변과 AI 호출보다 먼저 실행 |
 | [router.js](router.js) | 질문 종류를 정하는 곳. 여기 한 곳에서만 정함 |
+| [observations.js](observations.js) | 직접 입력한 가상 수면·안정 심박·HRV 기록 비교. 실제 센서나 예시 기록과 분리 |
+| [evidence.js](evidence.js) | 기관·자료명·원문·연도·근거 등급 및 사용 조건 |
+| [comparison.js](comparison.js) | 단가 계산과 검증된 후보 비교 규칙. 실제 제품 목록은 연결하지 않음 |
+| [guidance.js](guidance.js) | 건강 정보와 출처, 대화 중에만 사용하는 맥락, 제품 비교 기준 |
 | [index.html](index.html) · [rules.json](rules.json) | 릴피 화면 · Gemini 말투와 질문 범위 |
 | [engine.json](engine.json) | 가상 기록 4일에 엔진을 실행해 만든 설명 문장 |
 
